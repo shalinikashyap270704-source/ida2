@@ -1,0 +1,37 @@
+{
+  "macro_disruption_months_joined": 144,
+  "disruption_industries_mapped": {
+    "Healthcare": "Pharmaceuticals",
+    "Electronics": "Electronics",
+    "Automotive": "Automotive",
+    "Food": "Consumer Goods",
+    "Apparel": "Consumer Goods",
+    "Home_Appliances": "Consumer Goods",
+    "Industrial": "Aerospace"
+  },
+  "hf_storage_zones_mapped": {
+    "Cold": "cold_chain_2_8C",
+    "Frozen": "cold_chain_2_8C",
+    "High_Value": "secure_ambient",
+    "Ambient": "ambient",
+    "Bulk": "ambient"
+  },
+  "train_shape": [
+    10500,
+    123
+  ],
+  "test_shape": [
+    4500,
+    123
+  ],
+  "train_pct": 70.0,
+  "test_pct": 30.0,
+  "unified_mega_warehouse_risk": {
+    "train_rows": 1404899,
+    "test_rows": 602101,
+    "total_rows": 2007000,
+    "cols": 14,
+    "train_pct": 70.0,
+    "test_pct": 30.0
+  }
+}

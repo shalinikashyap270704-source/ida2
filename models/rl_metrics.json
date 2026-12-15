@@ -1,0 +1,153 @@
+{
+  "module_1_inventory_mdp": {
+    "module": "Module_1_Sequential_Inventory_Allocation_Disruption_RL",
+    "train_episodes": 550,
+    "eval_episodes_test30": 300,
+    "dqn_cost_savings_vs_static_wms_pct": 84.8,
+    "dqn_stockout_reduction_vs_wms_pct": 89.71,
+    "policies": [
+      {
+        "policy": "PyTorch_Dueling_DoubleDQN_RL",
+        "mean_episode_reward": -360.027,
+        "mean_daily_total_cost": 6043.1,
+        "mean_daily_holding_cost": 185.8,
+        "mean_daily_stockout_penalty": 2370.59,
+        "stockout_rate_pct": 6.08,
+        "overstock_rate_pct": 1.72,
+        "optimal_band_pct": 52.61,
+        "fill_rate_pct": 96.1,
+        "action_distribution": {
+          "Hold_Monitor": 1767,
+          "Standard_Replenish": 1279,
+          "Proactive_Buffer_Build": 1690,
+          "Expedited_CrossWH_Transfer": 2718,
+          "Clearance_Rebalance": 1546
+        }
+      },
+      {
+        "policy": "Tabular_QLearning_RL",
+        "mean_episode_reward": -399.111,
+        "mean_daily_total_cost": 6706.26,
+        "mean_daily_holding_cost": 264.97,
+        "mean_daily_stockout_penalty": 2554.56,
+        "stockout_rate_pct": 4.46,
+        "overstock_rate_pct": 4.77,
+        "optimal_band_pct": 70.76,
+        "fill_rate_pct": 95.63,
+        "action_distribution": {
+          "Hold_Monitor": 1498,
+          "Standard_Replenish": 247,
+          "Proactive_Buffer_Build": 1404,
+          "Expedited_CrossWH_Transfer": 5532,
+          "Clearance_Rebalance": 319
+        }
+      },
+      {
+        "policy": "PPT_Threshold_Heuristic",
+        "mean_episode_reward": -1649.898,
+        "mean_daily_total_cost": 27521.49,
+        "mean_daily_holding_cost": 107.33,
+        "mean_daily_stockout_penalty": 26014.93,
+        "stockout_rate_pct": 41.02,
+        "overstock_rate_pct": 0.16,
+        "optimal_band_pct": 27.51,
+        "fill_rate_pct": 55.43,
+        "action_distribution": {
+          "Hold_Monitor": 7566,
+          "Standard_Replenish": 915,
+          "Proactive_Buffer_Build": 0,
+          "Expedited_CrossWH_Transfer": 433,
+          "Clearance_Rebalance": 86
+        }
+      },
+      {
+        "policy": "Traditional_WMS_ReorderRule",
+        "mean_episode_reward": -2384.899,
+        "mean_daily_total_cost": 39759.39,
+        "mean_daily_holding_cost": 94.07,
+        "mean_daily_stockout_penalty": 39512.0,
+        "stockout_rate_pct": 59.11,
+        "overstock_rate_pct": 2.13,
+        "optimal_band_pct": 16.04,
+        "fill_rate_pct": 33.89,
+        "action_distribution": {
+          "Hold_Monitor": 7805,
+          "Standard_Replenish": 1195,
+          "Proactive_Buffer_Build": 0,
+          "Expedited_CrossWH_Transfer": 0,
+          "Clearance_Rebalance": 0
+        }
+      },
+      {
+        "policy": "Random_Baseline",
+        "mean_episode_reward": -877.022,
+        "mean_daily_total_cost": 14660.92,
+        "mean_daily_holding_cost": 206.32,
+        "mean_daily_stockout_penalty": 11571.95,
+        "stockout_rate_pct": 17.31,
+        "overstock_rate_pct": 2.8,
+        "optimal_band_pct": 55.59,
+        "fill_rate_pct": 80.07,
+        "action_distribution": {
+          "Hold_Monitor": 1794,
+          "Standard_Replenish": 1830,
+          "Proactive_Buffer_Build": 1766,
+          "Expedited_CrossWH_Transfer": 1826,
+          "Clearance_Rebalance": 1784
+        }
+      }
+    ],
+    "reward_learning_curve_50ep_avg": [
+      -821.855,
+      -631.944,
+      -582.245,
+      -557.078,
+      -465.615,
+      -287.081,
+      -406.046,
+      -282.477,
+      -477.175,
+      -384.733,
+      -359.305
+    ]
+  },
+  "module_2_disruption_recovery_bandit": {
+    "module": "Module_2_Contextual_PolicyGradient_Disruption_Recovery",
+    "train_events": 70000,
+    "test_events": 30000,
+    "historical_mean_recovery_days": 76.19,
+    "rl_policy_mean_recovery_days": 71.27,
+    "recovery_days_saved_per_event": 4.93,
+    "historical_mean_revenue_loss_usd": 2487044.59,
+    "rl_policy_mean_revenue_loss_usd": 2525070.15,
+    "revenue_loss_reduction_pct": -1.53,
+    "doubly_robust_ope_utility_gain_pct": 5.37,
+    "rl_selected_strategy_counts": {
+      "Alternative Supplier": 28566,
+      "Combined Strategy": 0,
+      "Customer Delay": 0,
+      "Inventory Buffer": 1434,
+      "Production Reroute": 0
+    }
+  },
+  "module_3_linucb_router": {
+    "module": "Module_3_LinUCB_Adaptive_Model_Router",
+    "test_rows": 4500,
+    "linucb_test_accuracy": 0.99978,
+    "linucb_test_macro_f1": 0.99979,
+    "base_model_test_accuracies": {
+      "LightGBM": 0.99978,
+      "XGBoost": 0.99889,
+      "HistGradientBoosting": 0.99956,
+      "RandomForest": 0.99978,
+      "ExtraTrees": 0.99578
+    },
+    "arm_selection_counts": {
+      "LightGBM": 1361,
+      "XGBoost": 92,
+      "HistGradientBoosting": 2771,
+      "RandomForest": 159,
+      "ExtraTrees": 117
+    }
+  }
+}

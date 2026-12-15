@@ -1,0 +1,186 @@
+{
+  "raw_files_present": 46,
+  "split_checks": [
+    {
+      "dataset": "ppt_warehouse_inventory",
+      "train_70": 10500,
+      "test_30": 4500,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "hf_warehouse_3tier_inventory",
+      "train_70": 21000,
+      "test_30": 9000,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "sc_disruption_recovery",
+      "train_70": 70000,
+      "test_30": 30000,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "kaggle_dynamic_logistics",
+      "train_70": 22445,
+      "test_30": 9620,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "kaggle_global_route_disruptions",
+      "train_70": 21910,
+      "test_30": 9390,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "kaggle_retail_inventory_forecast",
+      "train_70": 51170,
+      "test_30": 21930,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "full_product_backorders_1_9m",
+      "train_70": 1350954,
+      "test_30": 578981,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "gh_optimum_supply_chain",
+      "train_70": 17500,
+      "test_30": 7500,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "kaggle_dataco_supply_chain",
+      "train_70": 126363,
+      "test_30": 54156,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "hf_logistics_wh_dispatch",
+      "train_70": 112000,
+      "test_30": 48000,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "gh_warehouse_stocks",
+      "train_70": 40336,
+      "test_30": 17287,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "uci_sku_585",
+      "train_70": 1595,
+      "test_30": 684,
+      "train_pct": 69.99,
+      "test_pct": 30.01,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "gh_warehouse_intel_demand",
+      "train_70": 3066,
+      "test_30": 1314,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "kaggle_warehouse_demand_1m",
+      "train_70": 726135,
+      "test_30": 311201,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "kaggle_rossmann_demand_1m",
+      "train_70": 712046,
+      "test_30": 305163,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "kaggle_walmart_demand_421k",
+      "train_70": 295099,
+      "test_30": 126471,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "uci_online_retail_ii",
+      "train_70": 723122,
+      "test_30": 309909,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    },
+    {
+      "dataset": "hf_vynfi_sc_events",
+      "train_70": 224321,
+      "test_30": 96138,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "id_overlap": 0,
+      "nulls": 0
+    }
+  ],
+  "model_checks": {
+    "fused_train_70_shape": [
+      10500,
+      123
+    ],
+    "fused_test_30_shape": [
+      4500,
+      123
+    ],
+    "unified_mega_train_70": 1404899,
+    "unified_mega_test_30": 602101,
+    "verified_lgbm_test30_acc": 0.99978,
+    "verified_ensemble_test30_acc": 0.99978,
+    "verified_ensemble_test30_macro_f1": 0.99979,
+    "ml_tasks_count": 17,
+    "scaling_curve_points": 5,
+    "rl_modules_count": 3
+  },
+  "status": "ALL_CHECKS_PASSED"
+}

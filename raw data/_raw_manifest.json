@@ -1,0 +1,176 @@
+[
+  {
+    "file": "intelligent_warehouse_inventory_dataset.csv",
+    "status": "extracted",
+    "bytes": 4989907,
+    "source": "kaggle:colabsss/intelligent-warehouse-inventory-dataset/intelligent_warehouse_inventory_dataset.csv"
+  },
+  {
+    "file": "kaggle_wh_ops__iot_warehouse_optimization_dataset.csv",
+    "status": "extracted",
+    "bytes": 4065852,
+    "source": "kaggle:colabsss/intelligent-warehouse-operations-dataset/iot_warehouse_optimization_dataset.csv"
+  },
+  {
+    "file": "kaggle_sc_disruption__supply_chain_disruption_recovery.csv",
+    "status": "extracted",
+    "bytes": 11506460,
+    "source": "kaggle:likithagedipudi/supply-chain-disruption-and-recovery-dataset/supply_chain_disruption_recovery.csv"
+  },
+  {
+    "file": "kaggle_global_disruption__commodity_market.csv",
+    "status": "extracted",
+    "bytes": 68163,
+    "source": "kaggle:kuldeepjangra/global-supply-chain-disruption-dataset-20152026/commodity_market.csv"
+  },
+  {
+    "file": "kaggle_global_disruption__country_metadata.csv",
+    "status": "extracted",
+    "bytes": 949,
+    "source": "kaggle:kuldeepjangra/global-supply-chain-disruption-dataset-20152026/country_metadata.csv"
+  },
+  {
+    "file": "kaggle_global_disruption__geopolitical_events.csv",
+    "status": "extracted",
+    "bytes": 646406,
+    "source": "kaggle:kuldeepjangra/global-supply-chain-disruption-dataset-20152026/geopolitical_events.csv"
+  },
+  {
+    "file": "kaggle_global_disruption__trade_routes.csv",
+    "status": "extracted",
+    "bytes": 2559,
+    "source": "kaggle:kuldeepjangra/global-supply-chain-disruption-dataset-20152026/trade_routes.csv"
+  },
+  {
+    "file": "kaggle_global_disruption__weekly_route_operations.csv",
+    "status": "extracted",
+    "bytes": 2888792,
+    "source": "kaggle:kuldeepjangra/global-supply-chain-disruption-dataset-20152026/weekly_route_operations.csv"
+  },
+  {
+    "file": "kaggle_global_disruption__weekly_timeline.csv",
+    "status": "extracted",
+    "bytes": 7518,
+    "source": "kaggle:kuldeepjangra/global-supply-chain-disruption-dataset-20152026/weekly_timeline.csv"
+  },
+  {
+    "file": "kaggle_logistics_sc__dynamic_supply_chain_logistics_dataset.csv",
+    "status": "extracted",
+    "bytes": 15491342,
+    "source": "kaggle:datasetengineer/logistics-and-supply-chain-dataset/dynamic_supply_chain_logistics_dataset.csv"
+  },
+  {
+    "file": "kaggle_inventory_forecast__retail_store_inventory.csv",
+    "status": "extracted",
+    "bytes": 6191463,
+    "source": "kaggle:anirudhchauhan/retail-store-inventory-forecasting-dataset/retail_store_inventory.csv"
+  },
+  {
+    "file": "kaggle_stockout_risk__inventory_demand_stockout_risk.csv",
+    "status": "extracted",
+    "bytes": 125494,
+    "source": "kaggle:jayjoshi37/inventory-demand-forecasting-and-stockout-risk/inventory_demand_stockout_risk.csv"
+  },
+  {
+    "file": "kaggle_strategic_demand__demand_forecasting_dataset.csv",
+    "status": "extracted",
+    "bytes": 798158,
+    "source": "kaggle:ziya07/strategic-supply-chain-demand-forecasting-dataset/demand_forecasting_dataset.csv"
+  },
+  {
+    "file": "kaggle_dataco__DataCoSupplyChainDataset.csv",
+    "status": "extracted",
+    "bytes": 95910149,
+    "source": "kaggle:shashwatwork/dataco-smart-supply-chain-for-big-data-analysis/DataCoSupplyChainDataset.csv"
+  },
+  {
+    "file": "kaggle_dataco__DescriptionDataCoSupplyChain.csv",
+    "status": "extracted",
+    "bytes": 3444,
+    "source": "kaggle:shashwatwork/dataco-smart-supply-chain-for-big-data-analysis/DescriptionDataCoSupplyChain.csv"
+  },
+  {
+    "file": "kaggle_dataco__tokenized_access_logs.csv",
+    "status": "extracted",
+    "bytes": 95446364,
+    "source": "kaggle:shashwatwork/dataco-smart-supply-chain-for-big-data-analysis/tokenized_access_logs.csv"
+  },
+  {
+    "file": "kaggle_sc_general__dynamic_supply_chain_logistics_dataset_with_country.csv",
+    "status": "extracted",
+    "bytes": 22792871,
+    "source": "kaggle:natasha0786/supply-chain-dataset/dynamic_supply_chain_logistics_dataset_with_country.csv"
+  },
+  {
+    "file": "hf_wh_district_store.csv",
+    "status": "downloaded",
+    "bytes": 1704410,
+    "source": "https://huggingface.co/datasets/rishirajpathak/warehouse-inventory-management/resolve/main/data/warehouse_district_store.csv"
+  },
+  {
+    "file": "hf_wh_national_cms.csv",
+    "status": "downloaded",
+    "bytes": 1698349,
+    "source": "https://huggingface.co/datasets/rishirajpathak/warehouse-inventory-management/resolve/main/data/warehouse_national_central_medical_store.csv"
+  },
+  {
+    "file": "hf_wh_regional.csv",
+    "status": "downloaded",
+    "bytes": 1808306,
+    "source": "https://huggingface.co/datasets/rishirajpathak/warehouse-inventory-management/resolve/main/data/warehouse_regional_warehouse.csv"
+  },
+  {
+    "file": "hf_logistics_wh_dispatch.csv",
+    "status": "downloaded",
+    "bytes": 8947147,
+    "source": "https://huggingface.co/datasets/electricsheepafrica/nigerian_transport_and_logistics_warehouse_inventory_dispatch/resolve/main/nigerian_transport_and_logistics_warehouse_inventory_dispatch.csv"
+  },
+  {
+    "file": "hf_sc_disruption_recovery.csv",
+    "status": "downloaded",
+    "bytes": 11506460,
+    "source": "https://huggingface.co/datasets/IdoTreibatch/supply-chain-analysis-assignment/resolve/main/supply_chain_disruption_recovery.csv"
+  },
+  {
+    "file": "hf_sampoq_supply_chain_10k.csv",
+    "status": "downloaded",
+    "bytes": 2121787,
+    "source": "https://huggingface.co/datasets/SAMPOQ/supply-chain-10k/resolve/main/sampoq-supply-chain-2026-10-31.csv"
+  },
+  {
+    "file": "gh_h2o_product_backorders.csv",
+    "status": "downloaded",
+    "bytes": 1619153,
+    "source": "https://raw.githubusercontent.com/h2oai/h2o-tutorials/master/h2o-world-2017/automl/data/product_backorders.csv"
+  },
+  {
+    "file": "gh_warehouse_stocks.csv",
+    "status": "downloaded",
+    "bytes": 5253361,
+    "source": "https://raw.githubusercontent.com/IftequarFarooqui/Warehouse-Management-Inventory-Analysis/main/warehouse_stocks.csv"
+  },
+  {
+    "file": "gh_optimum_supply_chain.csv",
+    "status": "downloaded",
+    "bytes": 2582276,
+    "source": "https://raw.githubusercontent.com/rohanchittora/Optimum-Supply-Chain-Prediction/main/Dataset.csv"
+  },
+  {
+    "file": "gh_inventory_supply_chain.csv",
+    "status": "downloaded",
+    "bytes": 141662,
+    "source": "https://raw.githubusercontent.com/SrijanMallick/Warehouse-Supply-Chain-Analysis/main/Inventory_SupplyChain_Dataset.csv"
+  },
+  {
+    "file": "gh_warehouse_intel_demand.csv",
+    "status": "downloaded",
+    "bytes": 175147,
+    "source": "https://raw.githubusercontent.com/sudhanvapops/warehouse_intel/main/data/inventory_demand_forecasting_dataset.csv"
+  },
+  {
+    "file": "uci_sku_585__sku_data.xlsx",
+    "status": "extracted",
+    "bytes": 87064,
+    "source": "https://archive.ics.uci.edu/static/public/585/stock+keeping+units.zip"
+  }
+]

@@ -1,0 +1,479 @@
+{
+  "split_policy": "70% Training (clean data/train_70/) / 30% Held-Out Testing (clean data/test_30/)",
+  "datasets": [
+    {
+      "dataset": "ppt_warehouse_inventory",
+      "platform": "Kaggle (colabsss/intelligent-warehouse-inventory-dataset) [PPT Core]",
+      "rows_total": 15000,
+      "cols": 63,
+      "train_70_rows": 10500,
+      "test_30_rows": 4500,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Parsed timestamp -> 6 datetime columns (year, month, day, day_of_week, hour, is_weekend)",
+        "Corrected and flagged 6 rows where reorder_point < minimum_stock_level",
+        "Flagged 952 stockouts occurring while current_stock_level > 0",
+        "Flagged IQR outliers across 12 skewed numeric columns (values retained per Slide 8)"
+      ],
+      "clean_file": "clean data\\ppt_warehouse_inventory_clean.csv",
+      "train_file": "clean data\\train_70\\ppt_warehouse_inventory_train_70.csv",
+      "test_file": "clean data\\test_30\\ppt_warehouse_inventory_test_30.csv"
+    },
+    {
+      "dataset": "hf_warehouse_3tier_inventory",
+      "platform": "Hugging Face (rishirajpathak/warehouse-inventory-management)",
+      "rows_total": 30000,
+      "cols": 39,
+      "train_70_rows": 21000,
+      "test_30_rows": 9000,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Merged district_store, regional_warehouse, and national_CMS (30,000 rows)",
+        "Added globally unique warehouse_uid = warehouse_level:warehouse_id to resolve cross-tier ID collisions",
+        "Shuffled rows before stratified 70/30 split across (warehouse_level, stockout_at_warehouse)"
+      ],
+      "clean_file": "clean data\\hf_warehouse_3tier_inventory_clean.csv",
+      "train_file": "clean data\\train_70\\hf_warehouse_3tier_inventory_train_70.csv",
+      "test_file": "clean data\\test_30\\hf_warehouse_3tier_inventory_test_30.csv"
+    },
+    {
+      "dataset": "sc_disruption_recovery",
+      "platform": "Kaggle + Hugging Face (likithagedipudi / IdoTreibatch)",
+      "rows_total": 100000,
+      "cols": 15,
+      "train_70_rows": 70000,
+      "test_30_rows": 30000,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Canonical 100,000-row disruption recovery dataset (deduplicated against identical HF mirror md5=383196addd)",
+        "Converted boolean flags to 0/1 ints; verified partial_recovery_days <= full_recovery_days"
+      ],
+      "clean_file": "clean data\\sc_disruption_recovery_clean.csv",
+      "train_file": "clean data\\train_70\\sc_disruption_recovery_train_70.csv",
+      "test_file": "clean data\\test_30\\sc_disruption_recovery_test_30.csv"
+    },
+    {
+      "dataset": "kaggle_dynamic_logistics",
+      "platform": "Kaggle (datasetengineer/logistics-and-supply-chain-dataset)",
+      "rows_total": 32065,
+      "cols": 30,
+      "train_70_rows": 22445,
+      "test_30_rows": 9620,
+      "train_pct": 69.9984,
+      "test_pct": 30.0016,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Canonical 32,065 hourly logistics/warehouse telemetry rows (excludes 113k supplier-duplicated derivative)",
+        "Extracted year, month, day_of_week, hour from timestamp; clipped probabilities to [0, 1]"
+      ],
+      "clean_file": "clean data\\kaggle_dynamic_logistics_clean.csv",
+      "train_file": "clean data\\train_70\\kaggle_dynamic_logistics_train_70.csv",
+      "test_file": "clean data\\test_30\\kaggle_dynamic_logistics_test_30.csv"
+    },
+    {
+      "dataset": "kaggle_global_route_disruptions",
+      "platform": "Kaggle (kuldeepjangra/global-supply-chain-disruption-dataset-20152026)",
+      "rows_total": 31300,
+      "cols": 34,
+      "train_70_rows": 21910,
+      "test_30_rows": 9390,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Joined 5 relational tables: weekly_route_operations + trade_routes + commodity_market + country_metadata + weekly geopolitical_events",
+        "Filled weeks with zero geopolitical events to 0 counts/risk"
+      ],
+      "clean_file": "clean data\\kaggle_global_route_disruptions_clean.csv",
+      "train_file": "clean data\\train_70\\kaggle_global_route_disruptions_train_70.csv",
+      "test_file": "clean data\\test_30\\kaggle_global_route_disruptions_test_30.csv"
+    },
+    {
+      "dataset": "kaggle_retail_inventory_forecast",
+      "platform": "Kaggle (anirudhchauhan/retail-store-inventory-forecasting-dataset)",
+      "rows_total": 73100,
+      "cols": 22,
+      "train_70_rows": 51170,
+      "test_30_rows": 21930,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "chronological (date)",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {
+        "units_sold_lag1": 108.0,
+        "units_sold_lag7": 108.0,
+        "units_sold_roll7_mean": 133.8571,
+        "inventory_lag1": 273.0
+      },
+      "notes": [
+        "Sorted by (store_id, product_id, date) and engineered strictly causal lag1/lag7/roll7 features",
+        "Split strictly chronologically (earliest 70% dates train / latest 30% dates test) to prevent temporal leakage"
+      ],
+      "clean_file": "clean data\\kaggle_retail_inventory_forecast_clean.csv",
+      "train_file": "clean data\\train_70\\kaggle_retail_inventory_forecast_train_70.csv",
+      "test_file": "clean data\\test_30\\kaggle_retail_inventory_forecast_test_30.csv"
+    },
+    {
+      "dataset": "full_product_backorders_1_9m",
+      "platform": "GitHub / Kaggle Full Archive (rodrigosantis1/backorder_prediction)",
+      "rows_total": 1929935,
+      "cols": 27,
+      "train_70_rows": 1350954,
+      "test_30_rows": 578981,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {
+        "lead_time": 8.0,
+        "perf_6_month_avg": 0.85,
+        "perf_12_month_avg": 0.83
+      },
+      "notes": [
+        "Combined full Kaggle Product Backorders v2 Train + Test (~1.93M rows) & dropped trailing EOF summary rows",
+        "Replaced -99.0 sentinels in perf_6_month_avg and perf_12_month_avg with NaN + missing flags",
+        "Imputed lead_time and vendor performance strictly via train_70 medians (zero test leakage); superseded 19k/61k subsets"
+      ],
+      "clean_file": "clean data\\full_product_backorders_1_9m_clean.csv",
+      "train_file": "clean data\\train_70\\full_product_backorders_1_9m_train_70.csv",
+      "test_file": "clean data\\test_30\\full_product_backorders_1_9m_test_30.csv"
+    },
+    {
+      "dataset": "gh_optimum_supply_chain",
+      "platform": "GitHub (rohanchittora/Optimum-Supply-Chain-Prediction)",
+      "rows_total": 25000,
+      "cols": 27,
+      "train_70_rows": 17500,
+      "test_30_rows": 7500,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {
+        "workers_num": 28.0,
+        "wh_est_year": 2009.0
+      },
+      "notes": [
+        "Added explicit missingness flags for workers_num (990), wh_est_year (11,881), and govt_certificate (908)",
+        "Filled govt_certificate NaNs with 'Unknown'; imputed numeric gaps using train_70 WH_capacity_size medians"
+      ],
+      "clean_file": "clean data\\gh_optimum_supply_chain_clean.csv",
+      "train_file": "clean data\\train_70\\gh_optimum_supply_chain_train_70.csv",
+      "test_file": "clean data\\test_30\\gh_optimum_supply_chain_test_30.csv"
+    },
+    {
+      "dataset": "kaggle_dataco_supply_chain",
+      "platform": "Kaggle (shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)",
+      "rows_total": 180519,
+      "cols": 50,
+      "train_70_rows": 126363,
+      "test_30_rows": 54156,
+      "train_pct": 69.9998,
+      "test_pct": 30.0002,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Dropped masked PII (Customer Email/Password/Name/Street), 100%-null Product Description, and constant Product Status",
+        "Flagged and filled Order/Customer Zipcode NaNs; extracted order datetime features"
+      ],
+      "clean_file": "clean data\\kaggle_dataco_supply_chain_clean.csv",
+      "train_file": "clean data\\train_70\\kaggle_dataco_supply_chain_train_70.csv",
+      "test_file": "clean data\\test_30\\kaggle_dataco_supply_chain_test_30.csv"
+    },
+    {
+      "dataset": "hf_logistics_wh_dispatch",
+      "platform": "Hugging Face (electricsheepafrica/nigerian_transport_and_logistics_warehouse_inventory_dispatch)",
+      "rows_total": 160000,
+      "cols": 10,
+      "train_70_rows": 112000,
+      "test_30_rows": 48000,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Parsed timestamp features from 160,000 warehouse inbound/outbound/adjustment events"
+      ],
+      "clean_file": "clean data\\hf_logistics_wh_dispatch_clean.csv",
+      "train_file": "clean data\\train_70\\hf_logistics_wh_dispatch_train_70.csv",
+      "test_file": "clean data\\test_30\\hf_logistics_wh_dispatch_test_30.csv"
+    },
+    {
+      "dataset": "gh_warehouse_stocks",
+      "platform": "GitHub (IftequarFarooqui/Warehouse-Management-Inventory-Analysis)",
+      "rows_total": 57623,
+      "cols": 16,
+      "train_70_rows": 40336,
+      "test_30_rows": 17287,
+      "train_pct": 69.9998,
+      "test_pct": 30.0002,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Parsed pallet L*W*H capacity and warehouse aisle/level rack coordinates from 57,623 bin records"
+      ],
+      "clean_file": "clean data\\gh_warehouse_stocks_clean.csv",
+      "train_file": "clean data\\train_70\\gh_warehouse_stocks_train_70.csv",
+      "test_file": "clean data\\test_30\\gh_warehouse_stocks_test_30.csv"
+    },
+    {
+      "dataset": "uci_sku_585",
+      "platform": "UCI Machine Learning Repository (ID 585: Stock Keeping Units)",
+      "rows_total": 2279,
+      "cols": 10,
+      "train_70_rows": 1595,
+      "test_30_rows": 684,
+      "train_pct": 69.9868,
+      "test_pct": 30.0132,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Converted UCI Stock Keeping Units Excel sheet to clean CSV with pallet turnover metrics"
+      ],
+      "clean_file": "clean data\\uci_sku_585_clean.csv",
+      "train_file": "clean data\\train_70\\uci_sku_585_train_70.csv",
+      "test_file": "clean data\\test_30\\uci_sku_585_test_30.csv"
+    },
+    {
+      "dataset": "gh_warehouse_intel_demand",
+      "platform": "GitHub (sudhanvapops/warehouse_intel)",
+      "rows_total": 4380,
+      "cols": 10,
+      "train_70_rows": 3066,
+      "test_30_rows": 1314,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "chronological (date)",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {
+        "demand_lag1": 65.0,
+        "demand_roll7": 65.7143
+      },
+      "notes": [
+        "Chronological 70/30 split with causal demand lags"
+      ],
+      "clean_file": "clean data\\gh_warehouse_intel_demand_clean.csv",
+      "train_file": "clean data\\train_70\\gh_warehouse_intel_demand_train_70.csv",
+      "test_file": "clean data\\test_30\\gh_warehouse_intel_demand_test_30.csv"
+    },
+    {
+      "dataset": "kaggle_warehouse_demand_1m",
+      "platform": "Kaggle (felixzhao/productdemandforecasting)",
+      "rows_total": 1037336,
+      "cols": 13,
+      "train_70_rows": 726135,
+      "test_30_rows": 311201,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "chronological (date)",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 8595,
+      "train_medians_imputed": {
+        "demand_lag1": 300.0,
+        "demand_lag7": 300.0,
+        "demand_roll7_mean": 600.0
+      },
+      "notes": [
+        "Dropped 11,239 rows with missing Date; parsed parenthesized negative returns '(100)' -> -100 + is_return_flag",
+        "Engineered strictly causal warehouse-SKU lag1/lag7/roll7_mean demand features and split chronologically 70/30"
+      ],
+      "clean_file": "clean data\\kaggle_warehouse_demand_1m_clean.csv",
+      "train_file": "clean data\\train_70\\kaggle_warehouse_demand_1m_train_70.csv",
+      "test_file": "clean data\\test_30\\kaggle_warehouse_demand_1m_test_30.csv"
+    },
+    {
+      "dataset": "kaggle_rossmann_demand_1m",
+      "platform": "Kaggle (pratyushakar/rossmann-store-sales)",
+      "rows_total": 1017209,
+      "cols": 25,
+      "train_70_rows": 712046,
+      "test_30_rows": 305163,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "chronological (Date)",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {
+        "CompetitionDistance": 2330.0,
+        "sales_lag1": 5635.0,
+        "sales_lag7": 5644.0,
+        "sales_roll7_mean": 5276.8571
+      },
+      "notes": [
+        "Joined 1,017,209 daily store demand records with 1,115 store metadata profiles",
+        "Standardized mixed StateHoliday ('0'/0), flagged missing competition distance, and built causal sales lags",
+        "Split chronologically 70/30 on Date"
+      ],
+      "clean_file": "clean data\\kaggle_rossmann_demand_1m_clean.csv",
+      "train_file": "clean data\\train_70\\kaggle_rossmann_demand_1m_train_70.csv",
+      "test_file": "clean data\\test_30\\kaggle_rossmann_demand_1m_test_30.csv"
+    },
+    {
+      "dataset": "kaggle_walmart_demand_421k",
+      "platform": "Kaggle (aslanahmedov/walmart-sales-forecast)",
+      "rows_total": 421570,
+      "cols": 23,
+      "train_70_rows": 295099,
+      "test_30_rows": 126471,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "chronological (Date)",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {
+        "weekly_sales_lag1": 7740.345,
+        "weekly_sales_lag4": 7720.67,
+        "weekly_sales_roll4_mean": 7829.6412
+      },
+      "notes": [
+        "Joined 421,570 store-department weekly records with store sizes and macro features (CPI, Fuel, Unemployment, MarkDown1-5)",
+        "Built causal weekly sales lags and split chronologically 70/30"
+      ],
+      "clean_file": "clean data\\kaggle_walmart_demand_421k_clean.csv",
+      "train_file": "clean data\\train_70\\kaggle_walmart_demand_421k_train_70.csv",
+      "test_file": "clean data\\test_30\\kaggle_walmart_demand_421k_test_30.csv"
+    },
+    {
+      "dataset": "uci_online_retail_ii",
+      "platform": "UCI Machine Learning Repository (ID 502: Online Retail II)",
+      "rows_total": 1033031,
+      "cols": 15,
+      "train_70_rows": 723122,
+      "test_30_rows": 309909,
+      "train_pct": 70.0,
+      "test_pct": 30.0,
+      "split_mode": "chronological (invoice_date)",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Merged 2009-2010 and 2010-2011 Excel sheets (~1.07M raw) and removed ~34k exact duplicate rows",
+        "Flagged canceled invoices ('C*'), removed negative price anomalies, filled missing Customer IDs/descriptions, and split chronologically 70/30"
+      ],
+      "clean_file": "clean data\\uci_online_retail_ii_clean.csv",
+      "train_file": "clean data\\train_70\\uci_online_retail_ii_train_70.csv",
+      "test_file": "clean data\\test_30\\uci_online_retail_ii_test_30.csv"
+    },
+    {
+      "dataset": "hf_vynfi_sc_events",
+      "platform": "Hugging Face (VynFi/vynfi-supply-chain-ocel)",
+      "rows_total": 320459,
+      "cols": 19,
+      "train_70_rows": 224321,
+      "test_30_rows": 96138,
+      "train_pct": 69.9999,
+      "test_pct": 30.0001,
+      "split_mode": "stratified_70_30",
+      "nulls_after_clean": 0,
+      "duplicates_after_clean": 0,
+      "train_medians_imputed": {},
+      "notes": [
+        "Extracted 320,459 supply-chain OCEL process events with explicit amount missingness flags and parsed timestamps"
+      ],
+      "clean_file": "clean data\\hf_vynfi_sc_events_clean.csv",
+      "train_file": "clean data\\train_70\\hf_vynfi_sc_events_train_70.csv",
+      "test_file": "clean data\\test_30\\hf_vynfi_sc_events_test_30.csv"
+    }
+  ],
+  "excluded_or_deduplicated": [
+    {
+      "raw_file": "hf_sc_disruption_recovery.csv",
+      "rows": 100000,
+      "reason": "Exact MD5 duplicate of Kaggle supply_chain_disruption_recovery.csv (deduplicated)",
+      "archived_copy": "clean data\\archived_excluded\\hf_sc_disruption_recovery_archived.csv"
+    },
+    {
+      "raw_file": "kaggle_sc_general__dynamic_supply_chain_logistics_dataset_with_country.csv",
+      "reason": "3.5x supplier-repeated expansion of kaggle_logistics_sc (excluded to avoid train/test memorization)",
+      "archived_copy": "referenced_in_raw_data_only"
+    },
+    {
+      "raw_file": "kaggle_retail_sc_analytics__Retail_Supply_Chain_Analytics_Dataset.csv",
+      "reason": "200,000-row synthetic uniform noise (CV R2=-0.012 across Stockout_Risk, Units_Sold, Demand_Forecast)",
+      "archived_copy": "referenced_in_raw_data_only"
+    },
+    {
+      "raw_file": "gh_h2o_product_backorders.csv",
+      "rows": 19053,
+      "reason": "19,053-row subset superseded by full 1.93M-row Product Backorders dataset (excluded to prevent train/test overlap)",
+      "archived_copy": "clean data\\archived_excluded\\gh_h2o_product_backorders_archived.csv"
+    },
+    {
+      "raw_file": "kaggle_kush_backorder__BackOrders.csv",
+      "rows": 61589,
+      "reason": "61,589-row subset superseded by full 1.93M-row Product Backorders dataset (excluded to prevent train/test overlap)",
+      "archived_copy": "clean data\\archived_excluded\\kaggle_kush_backorder__BackOrders_archived.csv"
+    },
+    {
+      "raw_file": "kaggle_wh_ops__iot_warehouse_optimization_dataset.csv",
+      "rows": 15000,
+      "reason": "Constant warehouse_operation_status='Optimized' & uniform random maintenance_alert (CV=48.9%); archived cleanly",
+      "archived_copy": "clean data\\archived_excluded\\kaggle_wh_ops__iot_warehouse_optimization_dataset_archived.csv"
+    },
+    {
+      "raw_file": "kaggle_strategic_demand__demand_forecasting_dataset.csv",
+      "rows": 4999,
+      "reason": "Uncorrelated random target future_demand (CV R2=-0.08); archived cleanly",
+      "archived_copy": "clean data\\archived_excluded\\kaggle_strategic_demand__demand_forecasting_dataset_archived.csv"
+    },
+    {
+      "raw_file": "kaggle_stockout_risk__inventory_demand_stockout_risk.csv",
+      "rows": 2800,
+      "reason": "Weak/random synthetic target stockout_risk (CV=72.0% < majority 75.4%); archived cleanly",
+      "archived_copy": "clean data\\archived_excluded\\kaggle_stockout_risk__inventory_demand_stockout_risk_archived.csv"
+    },
+    {
+      "raw_file": "gh_inventory_supply_chain.csv",
+      "rows": 1200,
+      "reason": "Weak/random synthetic Backorder (CV=89.8% < majority 90.3%); archived cleanly",
+      "archived_copy": "clean data\\archived_excluded\\gh_inventory_supply_chain_archived.csv"
+    },
+    {
+      "raw_file": "kaggle_dataco__tokenized_access_logs.csv",
+      "reason": "Web click IP access logs (out of warehouse inventory scope)",
+      "archived_copy": "referenced_in_raw_data_only"
+    },
+    {
+      "raw_file": "hf_sampoq_supply_chain_10k.csv",
+      "rows": 15839,
+      "reason": "SEC 10-K company ticker entity graph (no inventory/demand features)",
+      "archived_copy": "clean data\\archived_excluded\\hf_sampoq_supply_chain_10k_archived.csv"
+    }
+  ],
+  "total_clean_rows_active": 6470806,
+  "total_train_70_rows": 4529562,
+  "total_test_30_rows": 1941244
+}

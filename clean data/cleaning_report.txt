@@ -1,0 +1,75 @@
+SMART WAREHOUSE: INVENTORY ALLOCATION & DISRUPTION RECOVERY
+DATA CLEANING & 70/30 TRAIN-TEST SPLIT REPORT
+========================================================================
+Active Cleaned Datasets : 18
+Total Clean Rows        : 6,470,806
+Total 70% Train Rows    : 4,529,562
+Total 30% Test Rows     : 1,941,244
+
+- ppt_warehouse_inventory [Kaggle (colabsss/intelligent-warehouse-inventory-dataset) [PPT Core]]: 15,000 rows x 63 cols | Train 70%=10,500 (70.0%) | Test 30%=4,500 (30.0%) | Nulls=0 | Split=stratified_70_30
+    * Parsed timestamp -> 6 datetime columns (year, month, day, day_of_week, hour, is_weekend)
+    * Corrected and flagged 6 rows where reorder_point < minimum_stock_level
+    * Flagged 952 stockouts occurring while current_stock_level > 0
+    * Flagged IQR outliers across 12 skewed numeric columns (values retained per Slide 8)
+- hf_warehouse_3tier_inventory [Hugging Face (rishirajpathak/warehouse-inventory-management)]: 30,000 rows x 39 cols | Train 70%=21,000 (70.0%) | Test 30%=9,000 (30.0%) | Nulls=0 | Split=stratified_70_30
+    * Merged district_store, regional_warehouse, and national_CMS (30,000 rows)
+    * Added globally unique warehouse_uid = warehouse_level:warehouse_id to resolve cross-tier ID collisions
+    * Shuffled rows before stratified 70/30 split across (warehouse_level, stockout_at_warehouse)
+- sc_disruption_recovery [Kaggle + Hugging Face (likithagedipudi / IdoTreibatch)]: 100,000 rows x 15 cols | Train 70%=70,000 (70.0%) | Test 30%=30,000 (30.0%) | Nulls=0 | Split=stratified_70_30
+    * Canonical 100,000-row disruption recovery dataset (deduplicated against identical HF mirror md5=383196addd)
+    * Converted boolean flags to 0/1 ints; verified partial_recovery_days <= full_recovery_days
+- kaggle_dynamic_logistics [Kaggle (datasetengineer/logistics-and-supply-chain-dataset)]: 32,065 rows x 30 cols | Train 70%=22,445 (69.9984%) | Test 30%=9,620 (30.0016%) | Nulls=0 | Split=stratified_70_30
+    * Canonical 32,065 hourly logistics/warehouse telemetry rows (excludes 113k supplier-duplicated derivative)
+    * Extracted year, month, day_of_week, hour from timestamp; clipped probabilities to [0, 1]
+- kaggle_global_route_disruptions [Kaggle (kuldeepjangra/global-supply-chain-disruption-dataset-20152026)]: 31,300 rows x 34 cols | Train 70%=21,910 (70.0%) | Test 30%=9,390 (30.0%) | Nulls=0 | Split=stratified_70_30
+    * Joined 5 relational tables: weekly_route_operations + trade_routes + commodity_market + country_metadata + weekly geopolitical_events
+    * Filled weeks with zero geopolitical events to 0 counts/risk
+- kaggle_retail_inventory_forecast [Kaggle (anirudhchauhan/retail-store-inventory-forecasting-dataset)]: 73,100 rows x 22 cols | Train 70%=51,170 (70.0%) | Test 30%=21,930 (30.0%) | Nulls=0 | Split=chronological (date)
+    * Sorted by (store_id, product_id, date) and engineered strictly causal lag1/lag7/roll7 features
+    * Split strictly chronologically (earliest 70% dates train / latest 30% dates test) to prevent temporal leakage
+- full_product_backorders_1_9m [GitHub / Kaggle Full Archive (rodrigosantis1/backorder_prediction)]: 1,929,935 rows x 27 cols | Train 70%=1,350,954 (70.0%) | Test 30%=578,981 (30.0%) | Nulls=0 | Split=stratified_70_30
+    * Combined full Kaggle Product Backorders v2 Train + Test (~1.93M rows) & dropped trailing EOF summary rows
+    * Replaced -99.0 sentinels in perf_6_month_avg and perf_12_month_avg with NaN + missing flags
+    * Imputed lead_time and vendor performance strictly via train_70 medians (zero test leakage); superseded 19k/61k subsets
+- gh_optimum_supply_chain [GitHub (rohanchittora/Optimum-Supply-Chain-Prediction)]: 25,000 rows x 27 cols | Train 70%=17,500 (70.0%) | Test 30%=7,500 (30.0%) | Nulls=0 | Split=stratified_70_30
+    * Added explicit missingness flags for workers_num (990), wh_est_year (11,881), and govt_certificate (908)
+    * Filled govt_certificate NaNs with 'Unknown'; imputed numeric gaps using train_70 WH_capacity_size medians
+- kaggle_dataco_supply_chain [Kaggle (shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)]: 180,519 rows x 50 cols | Train 70%=126,363 (69.9998%) | Test 30%=54,156 (30.0002%) | Nulls=0 | Split=stratified_70_30
+    * Dropped masked PII (Customer Email/Password/Name/Street), 100%-null Product Description, and constant Product Status
+    * Flagged and filled Order/Customer Zipcode NaNs; extracted order datetime features
+- hf_logistics_wh_dispatch [Hugging Face (electricsheepafrica/nigerian_transport_and_logistics_warehouse_inventory_dispatch)]: 160,000 rows x 10 cols | Train 70%=112,000 (70.0%) | Test 30%=48,000 (30.0%) | Nulls=0 | Split=stratified_70_30
+    * Parsed timestamp features from 160,000 warehouse inbound/outbound/adjustment events
+- gh_warehouse_stocks [GitHub (IftequarFarooqui/Warehouse-Management-Inventory-Analysis)]: 57,623 rows x 16 cols | Train 70%=40,336 (69.9998%) | Test 30%=17,287 (30.0002%) | Nulls=0 | Split=stratified_70_30
+    * Parsed pallet L*W*H capacity and warehouse aisle/level rack coordinates from 57,623 bin records
+- uci_sku_585 [UCI Machine Learning Repository (ID 585: Stock Keeping Units)]: 2,279 rows x 10 cols | Train 70%=1,595 (69.9868%) | Test 30%=684 (30.0132%) | Nulls=0 | Split=stratified_70_30
+    * Converted UCI Stock Keeping Units Excel sheet to clean CSV with pallet turnover metrics
+- gh_warehouse_intel_demand [GitHub (sudhanvapops/warehouse_intel)]: 4,380 rows x 10 cols | Train 70%=3,066 (70.0%) | Test 30%=1,314 (30.0%) | Nulls=0 | Split=chronological (date)
+    * Chronological 70/30 split with causal demand lags
+- kaggle_warehouse_demand_1m [Kaggle (felixzhao/productdemandforecasting)]: 1,037,336 rows x 13 cols | Train 70%=726,135 (70.0%) | Test 30%=311,201 (30.0%) | Nulls=0 | Split=chronological (date)
+    * Dropped 11,239 rows with missing Date; parsed parenthesized negative returns '(100)' -> -100 + is_return_flag
+    * Engineered strictly causal warehouse-SKU lag1/lag7/roll7_mean demand features and split chronologically 70/30
+- kaggle_rossmann_demand_1m [Kaggle (pratyushakar/rossmann-store-sales)]: 1,017,209 rows x 25 cols | Train 70%=712,046 (70.0%) | Test 30%=305,163 (30.0%) | Nulls=0 | Split=chronological (Date)
+    * Joined 1,017,209 daily store demand records with 1,115 store metadata profiles
+    * Standardized mixed StateHoliday ('0'/0), flagged missing competition distance, and built causal sales lags
+    * Split chronologically 70/30 on Date
+- kaggle_walmart_demand_421k [Kaggle (aslanahmedov/walmart-sales-forecast)]: 421,570 rows x 23 cols | Train 70%=295,099 (70.0%) | Test 30%=126,471 (30.0%) | Nulls=0 | Split=chronological (Date)
+    * Joined 421,570 store-department weekly records with store sizes and macro features (CPI, Fuel, Unemployment, MarkDown1-5)
+    * Built causal weekly sales lags and split chronologically 70/30
+- uci_online_retail_ii [UCI Machine Learning Repository (ID 502: Online Retail II)]: 1,033,031 rows x 15 cols | Train 70%=723,122 (70.0%) | Test 30%=309,909 (30.0%) | Nulls=0 | Split=chronological (invoice_date)
+    * Merged 2009-2010 and 2010-2011 Excel sheets (~1.07M raw) and removed ~34k exact duplicate rows
+    * Flagged canceled invoices ('C*'), removed negative price anomalies, filled missing Customer IDs/descriptions, and split chronologically 70/30
+- hf_vynfi_sc_events [Hugging Face (VynFi/vynfi-supply-chain-ocel)]: 320,459 rows x 19 cols | Train 70%=224,321 (69.9999%) | Test 30%=96,138 (30.0001%) | Nulls=0 | Split=stratified_70_30
+    * Extracted 320,459 supply-chain OCEL process events with explicit amount missingness flags and parsed timestamps
+
+Excluded / Deduplicated Datasets (Zero-Leakage & Signal Audit):
+- hf_sc_disruption_recovery.csv: Exact MD5 duplicate of Kaggle supply_chain_disruption_recovery.csv (deduplicated)
+- kaggle_sc_general__dynamic_supply_chain_logistics_dataset_with_country.csv: 3.5x supplier-repeated expansion of kaggle_logistics_sc (excluded to avoid train/test memorization)
+- kaggle_retail_sc_analytics__Retail_Supply_Chain_Analytics_Dataset.csv: 200,000-row synthetic uniform noise (CV R2=-0.012 across Stockout_Risk, Units_Sold, Demand_Forecast)
+- gh_h2o_product_backorders.csv: 19,053-row subset superseded by full 1.93M-row Product Backorders dataset (excluded to prevent train/test overlap)
+- kaggle_kush_backorder__BackOrders.csv: 61,589-row subset superseded by full 1.93M-row Product Backorders dataset (excluded to prevent train/test overlap)
+- kaggle_wh_ops__iot_warehouse_optimization_dataset.csv: Constant warehouse_operation_status='Optimized' & uniform random maintenance_alert (CV=48.9%); archived cleanly
+- kaggle_strategic_demand__demand_forecasting_dataset.csv: Uncorrelated random target future_demand (CV R2=-0.08); archived cleanly
+- kaggle_stockout_risk__inventory_demand_stockout_risk.csv: Weak/random synthetic target stockout_risk (CV=72.0% < majority 75.4%); archived cleanly
+- gh_inventory_supply_chain.csv: Weak/random synthetic Backorder (CV=89.8% < majority 90.3%); archived cleanly
+- kaggle_dataco__tokenized_access_logs.csv: Web click IP access logs (out of warehouse inventory scope)
+- hf_sampoq_supply_chain_10k.csv: SEC 10-K company ticker entity graph (no inventory/demand features)
