@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from inference_engine import SmartWarehouseInferenceEngine
 
-ROOT = Path(__file__).resolve().parent.parent
+
 FRONTEND_DIR = ROOT / "frontend"
 SUPPORTED_GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash")
 
