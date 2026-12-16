@@ -9,7 +9,7 @@ import { api } from "./api/client";
 const INITIAL_MESSAGES = [
   {
     role: "model",
-    text: "Hello! I am your Gemini AI Assistant. Ask me any question directly — whether about your warehouse ML/RL predictions, supply-chain strategy, coding, math, or any general topic.",
+    text: "Hi! I'm your Smart Warehouse assistant. Ask me anything about your current stock levels, replenishment recommendations, upcoming supply delays, safety stock planning, or day-to-day operations.",
   },
 ];
 
@@ -21,11 +21,11 @@ export default function App() {
   const [serverChatStatus, setServerChatStatus] = useState({
     configured: false,
     source: "none",
-    default_model: "gemini-2.5-flash",
-    supported_models: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
+    default_model: "gemini-3.5-flash-lite",
+    supported_models: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"],
   });
   const [sessionKey, setSessionKey] = useState("");
-  const [selectedModel, setSelectedModel] = useState("gemini-2.5-flash");
+  const [selectedModel, setSelectedModel] = useState("gemini-3.5-flash-lite");
   const [includeContext, setIncludeContext] = useState(true);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [sending, setSending] = useState(false);
@@ -65,13 +65,13 @@ export default function App() {
       const res = await api.verifyGeminiKey(candidateKey);
       if (res.valid) {
         setSessionKey(candidateKey);
-        setVerifyFeedback({ ok: true, text: `Verified & connected (${res.model})` });
+        setVerifyFeedback({ ok: true, text: "Key verified and connected." });
         return true;
       }
-      setVerifyFeedback({ ok: false, text: "Key verification returned invalid status." });
+      setVerifyFeedback({ ok: false, text: "We couldn't verify that key. Please double-check it." });
       return false;
     } catch (err) {
-      setVerifyFeedback({ ok: false, text: err.message || "Key verification failed." });
+      setVerifyFeedback({ ok: false, text: err.message || "We couldn't verify that key." });
       return false;
     } finally {
       setVerifyingKey(false);
@@ -117,8 +117,8 @@ export default function App() {
             isSystemError: true,
             text:
               err.status === 503
-                ? "Gemini API key is not configured yet. Connect your Gemini API key above (or set GEMINI_API_KEY in .env) to start asking questions."
-                : `Gemini request error: ${err.message}`,
+                ? "The assistant isn't connected yet. Please add a valid Gemini key in Assistant settings to get started."
+                : `Sorry, something went wrong: ${err.message}`,
           },
         ]);
       } finally {
@@ -155,6 +155,7 @@ export default function App() {
           element={
             <DashboardPage
               overview={overview}
+              backendOnline={backendOnline}
               onContextUpdate={setLatestContext}
               latestContext={latestContext}
               chat={chat}

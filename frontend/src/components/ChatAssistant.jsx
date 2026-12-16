@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Bot, ExternalLink, KeyRound, Send, Trash2, X } from "lucide-react";
+import { ExternalLink, KeyRound, MessageSquare, Send, Trash2, X } from "lucide-react";
+import FormattedMessage from "./FormattedMessage";
 
 const QUICK_PROMPTS = [
-  "Why did the RL agent pick this action?",
-  "How do I calculate optimal safety stock?",
-  "Compare our 1.93M backorder & 2.01M risk models.",
+  "What should I do about my latest stock check?",
+  "How do I calculate safety stock simply?",
+  "Tips for avoiding sudden shortages",
 ];
 
 export default function ChatAssistant({ chat, latestContext }) {
@@ -14,13 +15,16 @@ export default function ChatAssistant({ chat, latestContext }) {
   const [keyDraft, setKeyDraft] = useState("");
   const endRef = useRef(null);
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
+  const onChatTab = pathname.startsWith("/dashboard") && search.includes("tab=chat");
   const isConnected = Boolean(chat.sessionKey || chat.serverStatus?.configured);
 
   useEffect(() => {
     if (open) endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chat.messages, chat.sending, open]);
+
+  if (onChatTab) return null;
 
   const handleSend = async (overrideText) => {
     const raw = (overrideText ?? input).trim();
@@ -43,84 +47,52 @@ export default function ChatAssistant({ chat, latestContext }) {
         type="button"
         className="chat-fab"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Toggle Gemini AI Chatbot"
+        aria-label={open ? "Close assistant" : "Open assistant"}
       >
-        <Bot size={18} />
-        <span>{open ? "Close Chatbot" : "Ask Gemini AI"}</span>
+        {open ? <X size={17} /> : <MessageSquare size={17} />}
+        <span>{open ? "Close" : "Ask Assistant"}</span>
         <span
           style={{
-            width: 8,
-            height: 8,
+            width: 7,
+            height: 7,
             borderRadius: "50%",
-            background: isConnected ? "#34d399" : "#fbbf24",
+            background: isConnected ? "#5be0a4" : "#f2c36b",
           }}
         />
       </button>
 
       {open && (
-        <aside className="chat-drawer" aria-label="Gemini AI Chatbot">
+        <aside className="chat-drawer" aria-label="Warehouse assistant">
           <div className="chat-header">
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Bot size={18} color="#2563eb" />
+            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+              <div className="brand-mark" style={{ width: 32, height: 32, borderRadius: 9 }}>
+                <MessageSquare size={15} />
+              </div>
               <div>
-                <strong style={{ fontSize: 13.5, display: "block" }}>Gemini AI Chatbot</strong>
-                <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                  {isConnected ? `Connected • ${chat.selectedModel}` : "Connect Gemini API key below"}
+                <strong style={{ fontSize: 13.5, display: "block", lineHeight: 1.2 }}>Warehouse Assistant</strong>
+                <span style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>
+                  {isConnected ? "Ready to help" : "Add key to connect"}
                 </span>
               </div>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              {!pathname.startsWith("/dashboard") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate("/dashboard?tab=chat");
-                  }}
-                  title="Open Full Chatbot Workspace"
-                  style={{
-                    border: "none",
-                    background: "var(--accent-blue-soft)",
-                    color: "var(--accent-blue)",
-                    borderRadius: 8,
-                    padding: "4px 8px",
-                    fontSize: 11,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  Full View <ExternalLink size={11} />
-                </button>
-              )}
+            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
               <button
                 type="button"
-                onClick={chat.clearMessages}
-                title="Clear chat"
-                aria-label="Clear chat"
-                style={{
-                  border: "none",
-                  background: "transparent",
-                  cursor: "pointer",
-                  color: "var(--text-muted)",
+                className="btn btn-secondary btn-sm"
+                style={{ padding: "5px 9px", fontSize: 11 }}
+                onClick={() => {
+                  setOpen(false);
+                  navigate("/dashboard?tab=chat");
                 }}
+                title="Expand to full view"
               >
-                <Trash2 size={15} />
+                Expand <ExternalLink size={11} />
               </button>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                style={{
-                  border: "none",
-                  background: "transparent",
-                  cursor: "pointer",
-                  color: "var(--text-secondary)",
-                }}
-                aria-label="Close chat"
-              >
-                <X size={18} />
+              <button type="button" className="icon-btn" onClick={chat.clearMessages} title="New chat" aria-label="New chat">
+                <Trash2 size={14} />
+              </button>
+              <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">
+                <X size={16} />
               </button>
             </div>
           </div>
@@ -129,16 +101,16 @@ export default function ChatAssistant({ chat, latestContext }) {
             <form
               onSubmit={handleVerifyKey}
               style={{
-                padding: "10px 12px",
-                background: "var(--accent-amber-soft)",
-                borderBottom: "1px solid var(--border-hairline)",
+                padding: "10px 13px",
+                background: "var(--warn-soft)",
+                borderBottom: "1px solid var(--line)",
                 display: "flex",
                 flexDirection: "column",
                 gap: 6,
               }}
             >
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 6 }}>
-                <KeyRound size={13} /> Connect your Gemini API key (memory-only)
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ink)", display: "flex", alignItems: "center", gap: 6 }}>
+                <KeyRound size={12} /> Add your Gemini key to start
               </div>
               <div style={{ display: "flex", gap: 6 }}>
                 <input
@@ -146,73 +118,76 @@ export default function ChatAssistant({ chat, latestContext }) {
                   autoComplete="off"
                   value={keyDraft}
                   onChange={(e) => setKeyDraft(e.target.value)}
-                  placeholder="Paste AIza... key"
+                  placeholder="Paste key…"
                   style={{
                     flex: 1,
                     padding: "6px 9px",
                     borderRadius: 8,
-                    border: "1px solid rgba(15,23,42,0.18)",
+                    border: "1px solid var(--line-strong)",
                     fontSize: 12,
                   }}
                 />
                 <button
                   type="submit"
-                  className="btn btn-primary"
-                  style={{ padding: "6px 10px", fontSize: 12 }}
+                  className="btn btn-primary btn-sm"
                   disabled={chat.verifyingKey || !keyDraft.trim()}
                 >
-                  {chat.verifyingKey ? "..." : "Connect"}
+                  {chat.verifyingKey ? "…" : "Save"}
                 </button>
               </div>
               {chat.verifyFeedback && (
-                <div
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 600,
-                    color: chat.verifyFeedback.ok ? "var(--accent-emerald)" : "var(--accent-crimson)",
-                  }}
-                >
+                <div style={{ fontSize: 11, fontWeight: 600, color: chat.verifyFeedback.ok ? "var(--good)" : "var(--danger)" }}>
                   {chat.verifyFeedback.text}
                 </div>
               )}
             </form>
           )}
 
-          <div
+          <label
             style={{
-              padding: "7px 14px",
-              borderBottom: "1px solid var(--border-hairline)",
+              padding: "8px 14px",
+              borderBottom: "1px solid var(--line)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              fontSize: 11.5,
-              color: "var(--text-secondary)",
-              background: "#ffffff",
+              fontSize: 12,
+              color: "var(--ink-secondary)",
+              background: "var(--bg-white)",
+              cursor: "pointer",
             }}
           >
-            <span>Share live dashboard context</span>
+            <span>Include my latest stock checks</span>
             <input
               type="checkbox"
+              className="switch-input"
               checked={chat.includeContext}
               onChange={(e) => chat.setIncludeContext(e.target.checked)}
+              style={{ transform: "scale(0.84)", transformOrigin: "right center" }}
             />
-          </div>
+          </label>
 
           <div className="chat-messages">
             {chat.messages.map((m, idx) => (
-              <div key={idx} className={`chat-bubble ${m.role}`}>
-                {m.text}
+              <div key={idx} className={`chat-bubble ${m.role} ${m.isSystemError ? "error" : ""}`}>
+                {m.role === "model" ? <FormattedMessage text={m.text} /> : m.text}
               </div>
             ))}
-            {chat.sending && <div className="chat-bubble model">Thinking...</div>}
+            {chat.sending && (
+              <div className="chat-bubble model">
+                <div className="typing-dots" aria-label="Replying">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
+            )}
             {chat.messages.length <= 1 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }}>
                 {QUICK_PROMPTS.map((q) => (
                   <button
                     key={q}
                     type="button"
-                    className="btn btn-secondary"
-                    style={{ fontSize: 11.5, padding: "7px 10px", justifyContent: "flex-start" }}
+                    className="chat-quick-chip"
                     onClick={() => handleSend(q)}
                   >
                     {q}
@@ -234,17 +209,17 @@ export default function ChatAssistant({ chat, latestContext }) {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={chat.sending ? "Thinking..." : "Ask any question directly..."}
+              placeholder={chat.sending ? "Replying…" : "Ask a question…"}
               disabled={chat.sending}
             />
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary btn-sm"
               style={{ padding: "8px 12px" }}
               disabled={chat.sending || !input.trim()}
               aria-label="Send message"
             >
-              <Send size={15} />
+              <Send size={14} />
             </button>
           </form>
         </aside>

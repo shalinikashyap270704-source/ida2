@@ -1,16 +1,31 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowRight, Play } from "lucide-react";
+import { ArrowDown, ArrowRight, CheckCircle2, Play, ShieldAlert, TrendingUp, Warehouse } from "lucide-react";
 import WarehouseTwin3D from "../components/WarehouseTwin3D";
 import { api } from "../api/client";
+import {
+  formatAction,
+  formatCompactNumber,
+  formatCurrency,
+  formatWarehouse,
+  formatZone,
+  getStatusMeta,
+} from "../utils/formatters";
 
 const CHAPTERS = [
-  { id: "ch-hero", badge: "Scene 01 / 06", label: "Digital Twin Overview • 5 Zones" },
-  { id: "ch-problem", badge: "Scene 02 / 06", label: "Stock Imbalance & Shock Zone Highlight" },
-  { id: "ch-data", badge: "Scene 03 / 06", label: "6.47M Clean Multi-Platform Warehouse Twin" },
-  { id: "ch-ml", badge: "Scene 04 / 06", label: "RFID Gateway • 123 Engineered Sensor Signals" },
-  { id: "ch-rl", badge: "Scene 05 / 06", label: "Dueling Double-DQN Autonomous Cross-WH Transfer" },
-  { id: "ch-launch", badge: "Scene 06 / 06", label: "Live FastAPI ML & RL Decision Workbench" },
+  { id: "ch-hero", num: "01", label: "Warehouse Overview" },
+  { id: "ch-challenge", num: "02", label: "Why Stock Drifts" },
+  { id: "ch-zones", num: "03", label: "Every Zone Covered" },
+  { id: "ch-impact", num: "04", label: "Real-World Savings" },
+  { id: "ch-try", num: "05", label: "Instant Stock Check" },
+];
+
+const FALLBACK_ZONES = [
+  { storage_zone: "Ambient", Optimal: 230, Understock: 130, Overstock: 140 },
+  { storage_zone: "Bulk", Optimal: 240, Understock: 120, Overstock: 140 },
+  { storage_zone: "Cold", Optimal: 225, Understock: 135, Overstock: 140 },
+  { storage_zone: "High_Value", Optimal: 215, Understock: 145, Overstock: 140 },
+  { storage_zone: "Frozen", Optimal: 235, Understock: 125, Overstock: 140 },
 ];
 
 export default function LandingPage({ overview }) {
@@ -36,31 +51,39 @@ export default function LandingPage({ overview }) {
           }
         });
       },
-      { threshold: 0.45 }
+      { threshold: 0.42 }
     );
 
     sections.forEach((sec) => observer.observe(sec));
     return () => observer.disconnect();
   }, []);
 
-  const invFull = overview?.ml_metrics?.find((m) => m.task === "PPT_Core_Inventory_Status_Full");
-  const heroAcc = invFull ? `${(invFull.ensemble.accuracy * 100).toFixed(2)}%` : "99.98%";
-  const heroRows = overview?.totals?.clean_rows ? overview.totals.clean_rows.toLocaleString() : "6,470,806";
-  const heroNonOpt = overview?.ppt_insights?.non_optimal_pct
-    ? `${overview.ppt_insights.non_optimal_pct}%`
-    : "54.22%";
+  const recordsCompact = overview?.totals?.clean_rows
+    ? formatCompactNumber(overview.totals.clean_rows)
+    : "6.47M";
+  const nonOptimalPct = overview?.ppt_insights?.non_optimal_pct ?? 54.22;
   const stockoutEvents = overview?.ppt_insights?.stockout_events ?? 957;
   const stockoutPos = overview?.ppt_insights?.stockout_positive_stock ?? 952;
   const overCost = overview?.ppt_insights?.overstock_avg_holding_cost ?? 1344.57;
   const optCost = overview?.ppt_insights?.optimal_avg_holding_cost ?? 823.54;
 
-  const scalingPts = overview?.scaling_curve?.points || [
-    { train_rows: 10000, roc_auc: 0.8619 },
-    { train_rows: 200000, roc_auc: 0.918 },
-    { train_rows: 1350954, roc_auc: 0.963 },
-  ];
+  const mdp = overview?.rl_metrics?.module_1_inventory_mdp;
+  const costSavingsPct = mdp?.dqn_cost_savings_vs_static_wms_pct ?? 84.8;
+  const smartPolicy = mdp?.policies?.[0];
+  const standardPolicy = mdp?.policies?.find((p) => p.policy === "Traditional_WMS_ReorderRule") || mdp?.policies?.[2];
+  const fillRatePct = smartPolicy?.fill_rate_pct ?? 96.1;
+  const smartDailyCost = smartPolicy?.mean_daily_total_cost ?? 6043;
+  const stdDailyCost = standardPolicy?.mean_daily_total_cost ?? 39759;
+  const smartStockoutPct = smartPolicy?.stockout_rate_pct ?? 6.08;
+  const stdStockoutPct = standardPolicy?.stockout_rate_pct ?? 59.11;
+  const daysSaved = overview?.rl_metrics?.module_2_disruption_recovery_bandit?.recovery_days_saved_per_event ?? 4.93;
 
-  const handleQuickPredict = async () => {
+  const zoneRows =
+    overview?.ppt_insights?.zone_breakdown?.length > 0
+      ? overview.ppt_insights.zone_breakdown
+      : FALLBACK_ZONES;
+
+  const handleQuickCheck = async () => {
     setQuickLoading(true);
     setQuickError("");
     try {
@@ -92,243 +115,254 @@ export default function LandingPage({ overview }) {
       });
       setQuickResult(data);
     } catch (err) {
-      setQuickError(err.message || "Prediction failed");
+      setQuickError(err.message || "We couldn't run that check right now. Please try again.");
     } finally {
       setQuickLoading(false);
     }
   };
 
-  const scrollToChapter = (id) => {
+  const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const hud = CHAPTERS[activeChapter] || CHAPTERS[0];
+  const currentChapter = CHAPTERS[activeChapter] || CHAPTERS[0];
+  const quickMeta = quickResult ? getStatusMeta(quickResult.inventory_status_full?.prediction) : null;
 
   return (
     <>
       <WarehouseTwin3D activeChapter={activeChapter} />
+      <div className="landing-vignette" aria-hidden="true" />
 
-      <div className="hud-telemetry">
-        <span className="hud-badge">{hud.badge}</span>
-        <span>{hud.label}</span>
+      <div className="scene-indicator" aria-live="polite">
+        <span className="scene-indicator-num">{currentChapter.num}</span>
+        <span>/ 05</span>
+        <span style={{ color: "var(--line-strong)" }}>•</span>
+        <span>{currentChapter.label}</span>
       </div>
 
-      <aside className="scroll-rail" aria-label="Chapter progress">
+      <aside className="scroll-rail" aria-label="Section navigation">
         {CHAPTERS.map((ch, idx) => (
           <button
             key={ch.id}
             type="button"
             className={`rail-dot ${activeChapter === idx ? "active" : ""}`}
-            onClick={() => scrollToChapter(ch.id)}
+            onClick={() => scrollTo(ch.id)}
             title={ch.label}
-            aria-label={ch.badge}
+            aria-label={`Jump to ${ch.label}`}
           />
         ))}
       </aside>
 
       <main className="scroll-content">
-        {/* Chapter 01: Hero */}
+        {/* Scene 01 — Hero */}
         <section className="chapter align-left" id="ch-hero" data-chapter="0">
-          <div className="story-card">
-            <span className="eyebrow">01 • Atria Institute of Technology • CSE Data Science</span>
-            <h1>Smart Warehouse: Inventory Allocation &amp; Disruption Recovery</h1>
-            <p>
-              End-to-end React 3D Digital Twin, Machine Learning, Deep Learning, and Deep Reinforcement
-              Learning trained on <strong>{heroRows} cleaned multi-platform records</strong> with strict 70/30 splits.
+          <div className="story-card fade-in">
+            <span className="eyebrow">
+              <Warehouse size={13} /> Live Warehouse Operations
+            </span>
+            <h1>
+              Know what to stock <em>before</em> shelves run empty.
+            </h1>
+            <p className="story-lead">
+              Smart Warehouse gives operations teams a clear, calm view across 10 warehouses and 5 storage
+              zones—flagging shortages early, cutting excess holding costs, and recommending practical next
+              steps every day.
             </p>
 
             <div className="kpi-grid">
               <div className="kpi-box emerald">
-                <span className="kpi-val tabular">{heroAcc}</span>
-                <span className="kpi-lbl">Inventory Status Accuracy</span>
+                <span className="kpi-val tabular">{costSavingsPct.toFixed(1)}%</span>
+                <span className="kpi-lbl">Lower daily operating cost</span>
               </div>
-              <div className="kpi-box blue">
-                <span className="kpi-val tabular">84.8%</span>
-                <span className="kpi-lbl">RL Cost Savings vs WMS</span>
+              <div className="kpi-box brand">
+                <span className="kpi-val tabular">{fillRatePct.toFixed(1)}%</span>
+                <span className="kpi-lbl">Customer order fill rate</span>
               </div>
-              <div className="kpi-box amber">
-                <span className="kpi-val tabular">{heroRows}</span>
-                <span className="kpi-lbl">Active Cleaned Records</span>
+              <div className="kpi-box warm">
+                <span className="kpi-val tabular">{recordsCompact}</span>
+                <span className="kpi-lbl">Historical records reviewed</span>
               </div>
-              <div className="kpi-box crimson">
-                <span className="kpi-val tabular">+4.93d</span>
-                <span className="kpi-lbl">Disruption Recovery Saved</span>
+              <div className="kpi-box info">
+                <span className="kpi-val tabular">{daysSaved.toFixed(1)} days</span>
+                <span className="kpi-lbl">Faster delay recovery</span>
               </div>
             </div>
 
             <div className="cta-row">
               <Link to="/dashboard" className="btn btn-primary">
-                Launch AI &amp; RL Dashboard <ArrowRight size={16} />
+                Open Operations Hub <ArrowRight size={16} />
               </Link>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => scrollToChapter("ch-problem")}
-              >
-                Scroll 3D Digital Twin <ArrowDown size={15} />
+              <button type="button" className="btn btn-secondary" onClick={() => scrollTo("ch-challenge")}>
+                Take a quick tour <ArrowDown size={15} />
               </button>
             </div>
           </div>
         </section>
 
-        {/* Chapter 02: Problem Context */}
-        <section className="chapter align-right" id="ch-problem" data-chapter="1">
+        {/* Scene 02 — Problem */}
+        <section className="chapter align-right" id="ch-challenge" data-chapter="1">
           <div className="story-card">
-            <span className="eyebrow">02 • Problem Diagnosis</span>
-            <h2>{heroNonOpt} of Warehouse Inventory Sits Out of Balance</h2>
-            <p>
-              Across 10 warehouses, 1,000 SKUs, and 5 storage zones (
-              <em>Ambient, Bulk, Cold, High_Value, Frozen</em>), static ERP reorder rules react too slowly
-              to sudden demand surges and supply-chain shocks.
+            <span className="eyebrow warm">
+              <ShieldAlert size={13} /> The Everyday Challenge
+            </span>
+            <h2>
+              Over <em>half</em> of warehouse stock drifts out of balance.
+            </h2>
+            <p className="story-lead">
+              Fixed reorder rules wait until shelves are already low before reacting. When demand jumps or
+              a shipment slips, teams end up scrambling with costly rush orders on one aisle while cash sits
+              idle on another.
             </p>
+
             <div className="mini-list">
               <div className="mini-row">
-                <span><strong>Non-Optimal Records</strong></span>
-                <span className="pill understock tabular">{heroNonOpt}</span>
+                <span>Stock currently out of its ideal range</span>
+                <span className="pill understock tabular">{nonOptimalPct}%</span>
               </div>
               <div className="mini-row">
-                <span><strong>Stockouts (with positive stock)</strong></span>
-                <span className="pill understock tabular">
-                  {stockoutEvents} events ({stockoutPos} w/ stock &gt; 0)
-                </span>
+                <span>Stockout alerts recorded</span>
+                <span className="pill understock tabular">{stockoutEvents.toLocaleString()} events</span>
               </div>
               <div className="mini-row">
-                <span><strong>Overstock vs Optimal Holding Cost</strong></span>
+                <span>Alerts while stock still sat on shelves</span>
+                <span className="pill warn tabular">{stockoutPos.toLocaleString()} of {stockoutEvents}</span>
+              </div>
+              <div className="mini-row">
+                <span>Average holding cost when overstocked</span>
                 <span className="pill overstock tabular">
-                  ${overCost.toLocaleString()} vs ${optCost.toLocaleString()}
+                  {formatCurrency(overCost)} vs {formatCurrency(optCost)}
                 </span>
-              </div>
-              <div className="mini-row">
-                <span><strong>Quality Fixes Applied</strong></span>
-                <span className="pill info">6 reorder &lt; min fixed • 0 nulls</span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Chapter 03: Multi-Platform Clean Data */}
-        <section className="chapter align-left" id="ch-data" data-chapter="2">
+        {/* Scene 03 — Zones */}
+        <section className="chapter align-left" id="ch-zones" data-chapter="2">
           <div className="story-card">
-            <span className="eyebrow">03 • 4-Platform Clean Data &amp; 70/30 Split</span>
-            <h2>6,470,806 Records Across Kaggle, Hugging Face, GitHub &amp; UCI</h2>
-            <p>
-              Audited for zero leakage, deduplicated against mirror copies, cleaned to zero nulls, and
-              partitioned strictly into <strong>70% Training (4,529,562 rows)</strong> and{" "}
-              <strong>30% Held-Out Test (1,941,244 rows)</strong>.
+            <span className="eyebrow">Every Storage Zone in One View</span>
+            <h2>
+              Ten warehouses, five zones, <em>one clear picture.</em>
+            </h2>
+            <p className="story-lead">
+              Whether you track refrigerated goods, high-value electronics, or fast-moving bulk pallets,
+              every bay is monitored in real time so your team knows which aisles need attention first.
             </p>
+
             <div className="mini-list">
-              <div className="mini-row">
-                <span><strong>10K → 1.35M Backorder Scaling (578,981 Test)</strong></span>
-                <span className="pill optimal">3.49× PR-AUC Gain</span>
-              </div>
-              {scalingPts.slice(-3).map((pt) => {
-                const auc = Number(pt.roc_auc || pt.ensemble_roc_auc || 0.9);
-                const widthPct = Math.max(55, Math.min(99, (auc - 0.72) * 380));
+              {zoneRows.map((z) => {
+                const opt = Number(z.Optimal || 0);
+                const low = Number(z.Understock || 0);
+                const over = Number(z.Overstock || 0);
+                const total = Math.max(opt + low + over, 1);
+                const optPct = (opt / total) * 100;
+                const lowPct = (low / total) * 100;
+                const overPct = (over / total) * 100;
                 return (
-                  <div
-                    key={pt.train_rows}
-                    className="mini-row"
-                    style={{ flexDirection: "column", alignItems: "stretch" }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                      <span>{Number(pt.train_rows).toLocaleString()} Train Rows</span>
-                      <strong className="tabular">{auc.toFixed(4)} ROC-AUC</strong>
+                  <div key={z.storage_zone} className="zone-card">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 7 }}>
+                      <strong style={{ fontSize: 13.5 }}>{formatZone(z.storage_zone)}</strong>
+                      <span className="tabular" style={{ fontSize: 12, color: "var(--ink-muted)", fontWeight: 600 }}>
+                        {Math.round(optPct)}% healthy
+                      </span>
                     </div>
                     <div className="bar-track">
-                      <div className="bar-fill" style={{ width: `${widthPct}%` }} />
+                      <div className="bar-seg good" style={{ width: `${optPct}%` }} title={`Healthy: ${opt}`} />
+                      <div className="bar-seg warn" style={{ width: `${overPct}%` }} title={`Overstock: ${over}`} />
+                      <div className="bar-seg danger" style={{ width: `${lowPct}%` }} title={`Low stock: ${low}`} />
                     </div>
                   </div>
                 );
               })}
             </div>
+
+            <div className="legend-row" style={{ marginTop: 12 }}>
+              <span className="legend-item">
+                <span className="legend-swatch" style={{ background: "var(--good)" }} /> Healthy
+              </span>
+              <span className="legend-item">
+                <span className="legend-swatch" style={{ background: "#d4942e" }} /> Overstocked
+              </span>
+              <span className="legend-item">
+                <span className="legend-swatch" style={{ background: "#cf5648" }} /> Running low
+              </span>
+            </div>
           </div>
         </section>
 
-        {/* Chapter 04: ML & Deep Learning */}
-        <section className="chapter align-right" id="ch-ml" data-chapter="3">
+        {/* Scene 04 — Impact */}
+        <section className="chapter align-right" id="ch-impact" data-chapter="3">
           <div className="story-card">
-            <span className="eyebrow">04 • Ensembles + PyTorch Residual MLP</span>
-            <h2>17 Benchmarked Models Verified on Held-Out 30% Splits</h2>
-            <p>
-              Combining <strong>LightGBM, XGBoost, HistGradientBoosting, RandomForest, ExtraTrees,</strong>{" "}
-              and <strong>PyTorch Residual MLPs</strong> with 123 operational, ratio, cyclical, and
-              cross-platform priors.
+            <span className="eyebrow">
+              <TrendingUp size={13} /> Measurable Impact
+            </span>
+            <h2>
+              Fewer emergencies, <em>smoother</em> daily operations.
+            </h2>
+            <p className="story-lead">
+              Compare standard fixed reorder schedules against proactive replenishment that adapts as
+              demand shifts—balancing stockouts, transfer timing, and storage costs automatically.
             </p>
+
+            <div className="comparison-duo">
+              <div className="compare-card">
+                <div className="compare-tag">Standard Reorder Rules</div>
+                <div className="compare-big tabular">{formatCurrency(stdDailyCost)}</div>
+                <div className="compare-sub">Average daily cost</div>
+                <div style={{ marginTop: 12, fontSize: 13, color: "var(--danger)", fontWeight: 700 }} className="tabular">
+                  {stdStockoutPct.toFixed(1)}% stockout rate
+                </div>
+              </div>
+              <div className="compare-card highlight">
+                <div className="compare-tag">Smart Warehouse Plan</div>
+                <div className="compare-big tabular">{formatCurrency(smartDailyCost)}</div>
+                <div className="compare-sub">Average daily cost</div>
+                <div style={{ marginTop: 12, fontSize: 13, color: "#c9f2e1", fontWeight: 700 }} className="tabular">
+                  {smartStockoutPct.toFixed(1)}% stockout rate · {fillRatePct.toFixed(1)}% fill
+                </div>
+              </div>
+            </div>
+
             <div className="mini-list">
               <div className="mini-row">
-                <span><strong>PPT Inventory Status (Full / Strict No-KPI)</strong></span>
-                <span className="pill optimal tabular">99.98% / 97.53%</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <CheckCircle2 size={16} color="var(--good)" /> Suggests when to hold, restock, transfer, or rebalance
+                </span>
               </div>
               <div className="mini-row">
-                <span><strong>PPT Stockout Early-Warning</strong></span>
-                <span className="pill optimal tabular">100.00% Acc • 1.00 AUC</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <CheckCircle2 size={16} color="var(--good)" /> Plans backup responses during port or vendor delays
+                </span>
               </div>
               <div className="mini-row">
-                <span><strong>Unified Mega Warehouse Risk (2.01M rows)</strong></span>
-                <span className="pill info tabular">98.47% • 0.9781 AUC</span>
-              </div>
-              <div className="mini-row">
-                <span><strong>Walmart (421K) / Rossmann (1.02M) Demand</strong></span>
-                <span className="pill optimal tabular">R² = 0.9798 / 0.9359</span>
-              </div>
-              <div className="mini-row">
-                <span><strong>Dynamic Logistics &amp; Global Route Risk</strong></span>
-                <span className="pill optimal tabular">99.93% / 99.87% Acc</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <CheckCircle2 size={16} color="var(--good)" /> Built-in assistant to answer planning questions anytime
+                </span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Chapter 05: Deep Reinforcement Learning */}
-        <section className="chapter align-left" id="ch-rl" data-chapter="4">
-          <div className="story-card">
-            <span className="eyebrow">05 • Deep Reinforcement Learning</span>
-            <h2>Dynamic Allocation &amp; Shock Recovery with Dueling Double-DQN</h2>
-            <p>
-              Trained across 550 warehouse operational episodes and 70,000 disruption events, our 3 RL
-              agents choose among <em>Hold, Standard Replenish, Proactive Buffer, Expedited Cross-WH Transfer,</em>{" "}
-              and <em>Clearance Rebalance</em>.
-            </p>
-            <div className="kpi-grid">
-              <div className="kpi-box emerald">
-                <span className="kpi-val tabular">$6,043</span>
-                <span className="kpi-lbl">DQN Daily Cost (vs $39,759 WMS)</span>
-              </div>
-              <div className="kpi-box blue">
-                <span className="kpi-val tabular">96.10%</span>
-                <span className="kpi-lbl">RL Demand Fill Rate</span>
-              </div>
-              <div className="kpi-box emerald">
-                <span className="kpi-val tabular">6.08%</span>
-                <span className="kpi-lbl">Stockout Rate (vs 59.11% WMS)</span>
-              </div>
-              <div className="kpi-box blue">
-                <span className="kpi-val tabular">99.98%</span>
-                <span className="kpi-lbl">LinUCB Meta-Router Acc</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Chapter 06: Live Quick Predictor + Launch Dashboard */}
-        <section className="chapter align-center" id="ch-launch" data-chapter="5">
+        {/* Scene 05 — Quick Interactive Check */}
+        <section className="chapter align-center" id="ch-try" data-chapter="4">
           <div className="story-card wide">
-            <span className="eyebrow">06 • Connected FastAPI Workbench</span>
-            <h2>Test Live Warehouse Predictions or Enter the Full Dashboard</h2>
-            <p>
-              Submit an instant request directly from React to the FastAPI ML/RL backend, or launch the
-              full 5-tab dashboard with 3D Zone Twin, 30-day simulator, 1.93M backorder scorer, and
-              Gemini chat assistant.
+            <span className="eyebrow">Try It Right Now</span>
+            <h2>
+              Check any shelf in <em>seconds.</em>
+            </h2>
+            <p className="story-lead">
+              Pick a warehouse, zone, current stock count, and daily demand to see an instant health check
+              and recommended action—or jump straight into the full Operations Hub.
             </p>
 
-            <div className="form-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0,1fr))", marginBottom: 14 }}>
+            <div className="form-grid cols-4" style={{ marginBottom: 6 }}>
               <div className="field">
                 <label htmlFor="quick-wh">Warehouse</label>
                 <select id="quick-wh" value={quickWh} onChange={(e) => setQuickWh(e.target.value)}>
-                  <option value="WH_04">WH_04</option>
-                  <option value="WH_01">WH_01</option>
-                  <option value="WH_06">WH_06</option>
-                  <option value="WH_10">WH_10</option>
+                  <option value="WH_01">Warehouse 1</option>
+                  <option value="WH_04">Warehouse 4</option>
+                  <option value="WH_06">Warehouse 6</option>
+                  <option value="WH_10">Warehouse 10</option>
                 </select>
               </div>
               <div className="field">
@@ -337,12 +371,12 @@ export default function LandingPage({ overview }) {
                   <option value="Ambient">Ambient</option>
                   <option value="Bulk">Bulk</option>
                   <option value="Cold">Cold</option>
-                  <option value="High_Value">High_Value</option>
+                  <option value="High_Value">High Value</option>
                   <option value="Frozen">Frozen</option>
                 </select>
               </div>
               <div className="field">
-                <label htmlFor="quick-stock">Current Stock</label>
+                <label htmlFor="quick-stock">Units on Hand</label>
                 <input
                   id="quick-stock"
                   type="number"
@@ -367,44 +401,75 @@ export default function LandingPage({ overview }) {
               </div>
             </div>
 
-            <div className="cta-row" style={{ alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  id="quick-predict-btn"
-                  className="btn btn-secondary"
-                  onClick={handleQuickPredict}
-                  disabled={quickLoading}
-                >
-                  <Play size={15} />
-                  {quickLoading ? "Running..." : "Run Quick Backend Prediction"}
-                </button>
-                <Link to="/dashboard" className="btn btn-primary">
-                  Open Full Interactive Dashboard <ArrowRight size={15} />
-                </Link>
-              </div>
-
-              {quickResult && (
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-primary)" }}>
-                  <span className={`pill ${quickResult.inventory_status_full.prediction.toLowerCase()}`}>
-                    {quickResult.inventory_status_full.prediction}
-                  </span>{" "}
-                  Stockout Risk:{" "}
-                  <strong>{(quickResult.stockout_early_warning.stockout_probability * 100).toFixed(1)}%</strong>{" "}
-                  • RL Action:{" "}
-                  <strong>{quickResult.rl_recommendation.recommended_action}</strong> (
-                  {quickResult.rl_recommendation.recommended_unit_delta >= 0 ? "+" : ""}
-                  {quickResult.rl_recommendation.recommended_unit_delta} units)
-                </div>
-              )}
-              {quickError && (
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--accent-crimson)" }}>
-                  {quickError}
-                </div>
-              )}
+            <div className="cta-row">
+              <button
+                type="button"
+                id="quick-predict-btn"
+                className="btn btn-secondary"
+                onClick={handleQuickCheck}
+                disabled={quickLoading}
+              >
+                <Play size={15} />
+                {quickLoading ? "Checking…" : "Check stock now"}
+              </button>
+              <Link to="/dashboard" className="btn btn-primary">
+                Open Operations Hub <ArrowRight size={15} />
+              </Link>
+              <Link to="/dashboard?tab=chat" className="btn btn-ghost">
+                Ask the Assistant →
+              </Link>
             </div>
+
+            {quickResult && quickMeta && (
+              <div className="quick-result-strip fade-in">
+                <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                  <span className={`pill ${quickMeta.pillClass}`}>{quickMeta.label}</span>
+                  <span style={{ fontSize: 13.5, color: "var(--ink-secondary)" }}>
+                    {formatWarehouse(quickWh)} · {formatZone(quickZone)}
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: 20, flexWrap: "wrap", fontSize: 13.5 }}>
+                  <span>
+                    Shortage risk:{" "}
+                    <strong className="tabular">
+                      {(quickResult.stockout_early_warning.stockout_probability * 100).toFixed(0)}%
+                    </strong>
+                  </span>
+                  <span>
+                    Recommended:{" "}
+                    <strong style={{ color: "var(--brand)" }}>
+                      {formatAction(quickResult.rl_recommendation.recommended_action)}
+                    </strong>{" "}
+                    <span className="tabular" style={{ color: "var(--ink-muted)" }}>
+                      ({quickResult.rl_recommendation.recommended_unit_delta >= 0 ? "+" : ""}
+                      {quickResult.rl_recommendation.recommended_unit_delta.toLocaleString()} units)
+                    </span>
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {quickError && (
+              <div className="error-banner" style={{ marginTop: 14, marginBottom: 0 }}>
+                {quickError}
+              </div>
+            )}
           </div>
         </section>
+
+        <footer className="landing-footer">
+          <div>
+            <strong style={{ color: "var(--ink)" }}>Smart Warehouse</strong> — Inventory planning &amp; supply operations
+          </div>
+          <div className="landing-footer-links">
+            <Link to="/dashboard">Stock Check</Link>
+            <Link to="/dashboard?tab=sim">30-Day Outlook</Link>
+            <Link to="/dashboard?tab=disruption">Supply Delays</Link>
+            <Link to="/dashboard?tab=backorder">Shortage Watch</Link>
+            <Link to="/dashboard?tab=benchmarks">Operations Report</Link>
+            <Link to="/dashboard?tab=chat">Assistant</Link>
+          </div>
+        </footer>
       </main>
     </>
   );

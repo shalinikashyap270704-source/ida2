@@ -7,19 +7,29 @@ export default function BackorderTab({
   error,
   result,
 }) {
+  const boPct = result ? result.backorder_1_93m_probability * 100 : 0;
+  const uniPct = result ? result.unified_2_01m_risk_probability * 100 : 0;
+
   return (
     <div className="dash-grid">
       <div className="panel-card">
-        <h3>SKU Inventory &amp; Vendor Risk Inputs (1.93M / 2.01M Models)</h3>
+        <div className="panel-head" style={{ marginBottom: 12 }}>
+          <div>
+            <h2>Item &amp; Vendor Inputs</h2>
+            <p className="panel-sub">Review current coverage and supplier reliability for any item.</p>
+          </div>
+        </div>
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
             onSubmit();
           }}
         >
+          <div className="form-section-title">Stock &amp; Lead Time</div>
           <div className="form-grid">
             <div className="field">
-              <label htmlFor="bo_inv">National Inventory</label>
+              <label htmlFor="bo_inv">Available Stock</label>
               <input
                 id="bo_inv"
                 type="number"
@@ -29,7 +39,7 @@ export default function BackorderTab({
               />
             </div>
             <div className="field">
-              <label htmlFor="bo_lead">Lead Time (days)</label>
+              <label htmlFor="bo_lead">Supplier Lead Time (days)</label>
               <input
                 id="bo_lead"
                 type="number"
@@ -41,7 +51,7 @@ export default function BackorderTab({
               />
             </div>
             <div className="field">
-              <label htmlFor="bo_transit">In-Transit Quantity</label>
+              <label htmlFor="bo_transit">In Transit</label>
               <input
                 id="bo_transit"
                 type="number"
@@ -52,7 +62,7 @@ export default function BackorderTab({
               />
             </div>
             <div className="field">
-              <label htmlFor="bo_min">Min Bank Buffer</label>
+              <label htmlFor="bo_min">Minimum Reserve</label>
               <input
                 id="bo_min"
                 type="number"
@@ -62,6 +72,10 @@ export default function BackorderTab({
                 onChange={(e) => onFieldChange("min_bank", e.target.value)}
               />
             </div>
+          </div>
+
+          <div className="form-section-title">Recent Sales &amp; Outlook</div>
+          <div className="form-grid">
             <div className="field">
               <label htmlFor="bo_s1">1-Month Sales</label>
               <input
@@ -85,7 +99,7 @@ export default function BackorderTab({
               />
             </div>
             <div className="field">
-              <label htmlFor="bo_f3">3-Month Forecast</label>
+              <label htmlFor="bo_f3">3-Month Expected Orders</label>
               <input
                 id="bo_f3"
                 type="number"
@@ -96,7 +110,7 @@ export default function BackorderTab({
               />
             </div>
             <div className="field">
-              <label htmlFor="bo_f6">6-Month Forecast</label>
+              <label htmlFor="bo_f6">6-Month Expected Orders</label>
               <input
                 id="bo_f6"
                 type="number"
@@ -107,7 +121,7 @@ export default function BackorderTab({
               />
             </div>
             <div className="field">
-              <label htmlFor="bo_past">Pieces Past Due</label>
+              <label htmlFor="bo_past">Overdue Units</label>
               <input
                 id="bo_past"
                 type="number"
@@ -118,7 +132,7 @@ export default function BackorderTab({
               />
             </div>
             <div className="field">
-              <label htmlFor="bo_local">Local Backorder Qty</label>
+              <label htmlFor="bo_local">Local Backorders</label>
               <input
                 id="bo_local"
                 type="number"
@@ -128,8 +142,12 @@ export default function BackorderTab({
                 onChange={(e) => onFieldChange("local_bo_qty", e.target.value)}
               />
             </div>
+          </div>
+
+          <div className="form-section-title">Vendor Reliability</div>
+          <div className="form-grid" style={{ marginBottom: 8 }}>
             <div className="field">
-              <label htmlFor="bo_p6">Vendor 6M Perf (0–1)</label>
+              <label htmlFor="bo_p6">6-Month Score (0–1)</label>
               <input
                 id="bo_p6"
                 type="number"
@@ -141,7 +159,7 @@ export default function BackorderTab({
               />
             </div>
             <div className="field">
-              <label htmlFor="bo_p12">Vendor 12M Perf (0–1)</label>
+              <label htmlFor="bo_p12">12-Month Score (0–1)</label>
               <input
                 id="bo_p12"
                 type="number"
@@ -154,95 +172,143 @@ export default function BackorderTab({
             </div>
           </div>
 
-          <div className="toggle-row">
-            <span>Deck Risk Flag</span>
+          <label className="toggle-row">
+            <span>
+              Staging / dock risk flagged
+              <small>Mark if shipments face staging or handling delays</small>
+            </span>
             <input
               id="bo_deck"
+              className="switch-input"
               type="checkbox"
               checked={form.deck_risk}
               onChange={(e) => onToggleChange("deck_risk", e.target.checked)}
             />
-          </div>
-          <div className="toggle-row">
-            <span>PPAP Risk Flag</span>
+          </label>
+          <label className="toggle-row">
+            <span>
+              Quality approval pending
+              <small>Production part approval not yet cleared</small>
+            </span>
             <input
               id="bo_ppap"
+              className="switch-input"
               type="checkbox"
               checked={form.ppap_risk}
               onChange={(e) => onToggleChange("ppap_risk", e.target.checked)}
             />
-          </div>
-          <div className="toggle-row">
-            <span>OE Constraint / Potential Issue Flag</span>
+          </label>
+          <label className="toggle-row" style={{ marginBottom: 14 }}>
+            <span>
+              Supplier capacity constraint
+              <small>Known upstream shortage or allocation limit</small>
+            </span>
             <input
               id="bo_oe"
+              className="switch-input"
               type="checkbox"
               checked={form.oe_constraint}
               onChange={(e) => onToggleChange("oe_constraint", e.target.checked)}
             />
-          </div>
+          </label>
 
-          {error && (
-            <div style={{ color: "var(--accent-crimson)", fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
-              {error}
-            </div>
-          )}
+          {error && <div className="error-banner">{error}</div>}
 
-          <button type="submit" className="btn btn-primary" style={{ width: "100%" }} disabled={loading}>
-            {loading ? "Scoring Risk..." : "Predict Backorder & Unified Risk"}
+          <button type="submit" className="btn btn-primary" style={{ width: "100%", padding: "12px 18px" }} disabled={loading}>
+            {loading ? "Checking shortage risk…" : "Assess Shortage Risk"}
           </button>
         </form>
       </div>
 
-      <div className="panel-card">
-        <h3>Cross-Platform Mega-Model Verdict</h3>
-        <div className="cards-row" style={{ gridTemplateColumns: "1fr 1fr" }}>
-          <div className="metric-tile">
-            <span>1.93M Product Backorder Probability (0.9630 AUC)</span>
-            <strong
-              className="tabular"
-              style={{ color: result?.backorder_1_93m_alert ? "var(--accent-crimson)" : "var(--accent-emerald)" }}
-            >
-              {result
-                ? `${(result.backorder_1_93m_probability * 100).toFixed(2)}% (${result.backorder_1_93m_alert ? "HIGH RISK" : "LOW RISK"})`
-                : "--"}
-            </strong>
+      <div className="dash-stack">
+        <div className="panel-card">
+          <div className="panel-head">
+            <div>
+              <h2>Shortage Risk Summary</h2>
+              <p className="panel-sub">Early warning view combining stock coverage and vendor signals.</p>
+            </div>
           </div>
-          <div className="metric-tile">
-            <span>2.01M Unified Warehouse Risk (0.9781 AUC)</span>
-            <strong
-              className="tabular"
-              style={{ color: result?.unified_2_01m_risk_alert ? "var(--accent-crimson)" : "var(--accent-emerald)" }}
-            >
-              {result
-                ? `${(result.unified_2_01m_risk_probability * 100).toFixed(2)}% (${result.unified_2_01m_risk_alert ? "RISK ALERT" : "SAFE"})`
-                : "--"}
-            </strong>
-          </div>
-        </div>
 
-        {result && (
-          <div className="mini-list">
-            <div className="mini-row">
-              <span>Decision Thresholds (Backorder / Unified)</span>
-              <strong className="tabular">
-                {(result.backorder_threshold * 100).toFixed(0)}% / {(result.unified_threshold * 100).toFixed(0)}%
+          <div className="cards-row cols-2">
+            <div className={`metric-tile ${result ? (result.backorder_1_93m_alert ? "danger" : "good") : ""}`}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <span className="tile-label">Backorder Likelihood</span>
+                {result && (
+                  <span className={`pill ${result.backorder_1_93m_alert ? "understock" : "optimal"}`}>
+                    {result.backorder_1_93m_alert ? "High Risk" : "Low Risk"}
+                  </span>
+                )}
+              </div>
+              <strong className="tile-value tabular" style={{ fontSize: 28, marginTop: 8 }}>
+                {result ? `${boPct.toFixed(1)}%` : "—"}
               </strong>
+              <div className="bar-track" style={{ marginTop: 10 }}>
+                <div
+                  className={`bar-fill ${result?.backorder_1_93m_alert ? "danger" : "good"}`}
+                  style={{ width: `${Math.max(boPct, result ? 2 : 0)}%` }}
+                />
+              </div>
+              <span className="tile-note" style={{ marginTop: 8 }}>
+                {result
+                  ? `Alert triggers at ${(result.backorder_threshold * 100).toFixed(0)}% or above`
+                  : "Enter item details to calculate"}
+              </span>
             </div>
-            <div className="mini-row">
-              <span>Inventory / 1-Month Sales</span>
-              <strong className="tabular">{result.ratios.inv_to_sales_1m}×</strong>
-            </div>
-            <div className="mini-row">
-              <span>Inventory / 3-Month Forecast</span>
-              <strong className="tabular">{result.ratios.inv_to_forecast_3m}×</strong>
-            </div>
-            <div className="mini-row">
-              <span>Days of Stock Cover</span>
-              <strong className="tabular">{result.ratios.days_of_stock_cover} days</strong>
+
+            <div className={`metric-tile ${result ? (result.unified_2_01m_risk_alert ? "warn" : "good") : ""}`}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <span className="tile-label">Overall Supply Risk</span>
+                {result && (
+                  <span className={`pill ${result.unified_2_01m_risk_alert ? "overstock" : "optimal"}`}>
+                    {result.unified_2_01m_risk_alert ? "Watch Closely" : "Healthy"}
+                  </span>
+                )}
+              </div>
+              <strong className="tile-value tabular" style={{ fontSize: 28, marginTop: 8 }}>
+                {result ? `${uniPct.toFixed(1)}%` : "—"}
+              </strong>
+              <div className="bar-track" style={{ marginTop: 10 }}>
+                <div
+                  className={`bar-fill ${result?.unified_2_01m_risk_alert ? "warn" : "good"}`}
+                  style={{ width: `${Math.max(uniPct, result ? 2 : 0)}%` }}
+                />
+              </div>
+              <span className="tile-note" style={{ marginTop: 8 }}>
+                {result
+                  ? `Alert triggers at ${(result.unified_threshold * 100).toFixed(0)}% or above`
+                  : "Enter item details to calculate"}
+              </span>
             </div>
           </div>
-        )}
+
+          {result && (
+            <div className="panel-card tinted" style={{ padding: 18 }}>
+              <h3 style={{ fontSize: 14.5, marginBottom: 10 }}>Coverage Breakdown</h3>
+              <div className="mini-list" style={{ marginTop: 0 }}>
+                <div className="mini-row">
+                  <span>Stock vs 1-month sales</span>
+                  <strong className="tabular">{result.ratios.inv_to_sales_1m}×</strong>
+                </div>
+                <div className="mini-row">
+                  <span>Stock vs 3-month expected orders</span>
+                  <strong className="tabular">{result.ratios.inv_to_forecast_3m}×</strong>
+                </div>
+                <div className="mini-row">
+                  <span>Days of stock cover</span>
+                  <strong className="tabular">{result.ratios.days_of_stock_cover} days</strong>
+                </div>
+                <div className="mini-row">
+                  <span>Suggested next step</span>
+                  <span className={`pill ${result.backorder_1_93m_alert || result.unified_2_01m_risk_alert ? "understock" : "optimal"}`}>
+                    {result.backorder_1_93m_alert || result.unified_2_01m_risk_alert
+                      ? "Expedite restock & check backup vendor"
+                      : "Continue standard monitoring"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

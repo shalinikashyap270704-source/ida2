@@ -25,7 +25,7 @@ from inference_engine import SmartWarehouseInferenceEngine
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = ROOT / "frontend"
-SUPPORTED_GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash")
+SUPPORTED_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash")
 
 engine: SmartWarehouseInferenceEngine | None = None
 
@@ -67,10 +67,10 @@ def _resolve_gemini_config(header_key: str | None = None, requested_model: str |
     else:
         api_key, source = "", "none"
 
-    default_model = (os.getenv("GEMINI_MODEL", "").strip() or dotenv_vars.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash")
+    default_model = (os.getenv("GEMINI_MODEL", "").strip() or dotenv_vars.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite")
     chosen_model = (requested_model or "").strip() or default_model
     if chosen_model not in SUPPORTED_GEMINI_MODELS:
-        chosen_model = default_model if default_model in SUPPORTED_GEMINI_MODELS else "gemini-2.5-flash"
+        chosen_model = default_model if default_model in SUPPORTED_GEMINI_MODELS else "gemini-3.5-flash-lite"
 
     return api_key, source, chosen_model
 

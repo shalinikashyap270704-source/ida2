@@ -1,67 +1,78 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Boxes } from "lucide-react";
+import { formatCompactNumber } from "../utils/formatters";
 
-export default function Navbar({ overview, backendOnline, statusLabel }) {
-  const { pathname } = useLocation();
+export default function Navbar({ overview, backendOnline }) {
+  const { pathname, search } = useLocation();
   const isDashboard = pathname.startsWith("/dashboard");
+  const isChatTab = isDashboard && search.includes("tab=chat");
+  const [scrolled, setScrolled] = useState(false);
 
-  const defaultLabel = backendOnline
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const recordCount = overview?.totals?.clean_rows
+    ? formatCompactNumber(overview.totals.clean_rows)
+    : "6.47M";
+
+  const statusText = backendOnline
     ? isDashboard
-      ? `API Connected • ${(overview?.totals?.clean_rows || 6470806).toLocaleString()} Clean Records`
-      : `Backend Online • ${overview?.totals?.benchmarked_tasks || 17} Models`
-    : "Connecting Backend...";
+      ? `Live · ${recordCount} records`
+      : "Live"
+    : "Connecting…";
 
   return (
-    <header className="topbar">
+    <header className={`topbar ${scrolled ? "scrolled" : ""}`}>
       <Link to="/" className="brand">
-        <div className="brand-mark">SW</div>
+        <div className="brand-mark" aria-hidden="true">
+          <Boxes size={20} strokeWidth={2.1} />
+        </div>
         <div className="brand-text">
-          <strong>Smart Warehouse AI</strong>
-          <span>
-            {isDashboard
-              ? "ML + Deep Learning + Deep Reinforcement Learning"
-              : "Inventory Allocation & Disruption Recovery"}
-          </span>
+          <strong>Smart Warehouse</strong>
+          <span>Inventory &amp; Supply Operations</span>
         </div>
       </Link>
 
       {!isDashboard ? (
-        <nav className="nav-links" aria-label="Scroll Chapters">
+        <nav className="nav-links" aria-label="Page sections">
           <a href="#ch-hero">Overview</a>
-          <a href="#ch-problem">Imbalance</a>
-          <a href="#ch-data">6.47M Data</a>
-          <a href="#ch-ml">ML &amp; DL</a>
-          <a href="#ch-rl">Deep RL</a>
-          <a href="#ch-launch">Try Live</a>
-          <Link to="/dashboard?tab=chat">Gemini Chat</Link>
+          <a href="#ch-challenge">Challenge</a>
+          <a href="#ch-zones">Zones</a>
+          <a href="#ch-impact">Impact</a>
+          <a href="#ch-try">Quick Check</a>
+          <Link to="/dashboard?tab=chat">Assistant</Link>
         </nav>
       ) : (
-        <nav className="nav-links" aria-label="Dashboard Navigation">
+        <nav className="nav-links" aria-label="Hub navigation">
           <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <ArrowLeft size={14} /> 3D Landing Page
+            <ArrowLeft size={14} /> Overview
           </Link>
-          <Link to="/dashboard" className="active">
-            Interactive Dashboard
+          <Link to="/dashboard" className={!isChatTab ? "active" : ""}>
+            Operations Hub
           </Link>
-          <Link to="/dashboard?tab=chat">Gemini Chatbot</Link>
-          <a href="/docs" target="_blank" rel="noreferrer">
-            FastAPI Docs
-          </a>
+          <Link to="/dashboard?tab=chat" className={isChatTab ? "active" : ""}>
+            Assistant
+          </Link>
         </nav>
       )}
 
       <div className="nav-actions">
-        <div className="status-pill">
+        <div className="status-pill desktop-only" title={backendOnline ? "Connected and ready" : "Connecting to service"}>
           <span className={`status-dot ${backendOnline ? "" : "offline"}`} />
-          <span>{statusLabel || defaultLabel}</span>
+          <span>{statusText}</span>
         </div>
         {!isDashboard ? (
-          <Link to="/dashboard" className="btn btn-primary">
-            Open Dashboard <ArrowRight size={15} />
+          <Link to="/dashboard" className="btn btn-primary btn-sm">
+            Open Hub <ArrowRight size={14} />
           </Link>
         ) : (
-          <Link to="/" className="btn btn-secondary">
-            3D Overview
+          <Link to="/" className="btn btn-secondary btn-sm">
+            Home
           </Link>
         )}
       </div>

@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import {
+  AlertTriangle,
+  BarChart3,
+  MessageSquare,
+  PackageCheck,
+  ShieldAlert,
+  TrendingUp,
+} from "lucide-react";
 import { api } from "../api/client";
+import { formatAction, formatWarehouse, formatZone, getStatusMeta } from "../utils/formatters";
 import WarehousePredictorTab from "../components/tabs/WarehousePredictorTab";
 import SimulatorTab from "../components/tabs/SimulatorTab";
 import DisruptionTab from "../components/tabs/DisruptionTab";
@@ -72,15 +81,15 @@ const INITIAL_BACKORDER_FORM = {
 };
 
 const TABS = [
-  { id: "warehouse", label: "1. Warehouse AI + RL" },
-  { id: "sim", label: "2. 30-Day RL Simulator" },
-  { id: "disruption", label: "3. Disruption Recovery RL" },
-  { id: "backorder", label: "4. 2.01M Backorder Risk" },
-  { id: "benchmarks", label: "5. 17 Benchmarks & 70/30 Audit" },
-  { id: "chat", label: "6. Ask Gemini AI" },
+  { id: "warehouse", label: "Stock Check", icon: PackageCheck },
+  { id: "sim", label: "30-Day Outlook", icon: TrendingUp },
+  { id: "disruption", label: "Supply Delays", icon: AlertTriangle },
+  { id: "backorder", label: "Shortage Watch", icon: ShieldAlert },
+  { id: "benchmarks", label: "Operations Report", icon: BarChart3 },
+  { id: "chat", label: "Assistant", icon: MessageSquare },
 ];
 
-export default function DashboardPage({ overview, onContextUpdate, latestContext, chat }) {
+export default function DashboardPage({ overview, backendOnline, onContextUpdate, latestContext, chat }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const urlTab = searchParams.get("tab");
   const [activeTab, setActiveTab] = useState(
@@ -101,6 +110,7 @@ export default function DashboardPage({ overview, onContextUpdate, latestContext
       setSearchParams({ tab: tabId });
     }
   };
+
   const [samples, setSamples] = useState([]);
   const [selectedSampleIdx, setSelectedSampleIdx] = useState("");
   const [sampleExtras, setSampleExtras] = useState(null);
@@ -181,7 +191,7 @@ export default function DashboardPage({ overview, onContextUpdate, latestContext
       const res = await api.predictWarehouse(buildWarehousePayload(formOverride, extrasOverride));
       setWhResult(res);
     } catch (err) {
-      setWhError(err.message);
+      setWhError(err.message || "We couldn't complete this stock check.");
     } finally {
       setWhLoading(false);
     }
@@ -194,7 +204,7 @@ export default function DashboardPage({ overview, onContextUpdate, latestContext
       const res = await api.simulateRlEpisode(buildWarehousePayload(whForm, sampleExtras));
       setSimResult(res);
     } catch (err) {
-      setSimError(err.message);
+      setSimError(err.message || "We couldn't run the 30-day outlook right now.");
     } finally {
       setSimLoading(false);
     }
@@ -217,7 +227,7 @@ export default function DashboardPage({ overview, onContextUpdate, latestContext
       });
       setDisResult(res);
     } catch (err) {
-      setDisError(err.message);
+      setDisError(err.message || "We couldn't compare response plans right now.");
     } finally {
       setDisLoading(false);
     }
@@ -251,7 +261,7 @@ export default function DashboardPage({ overview, onContextUpdate, latestContext
       });
       setBoResult(res);
     } catch (err) {
-      setBoError(err.message);
+      setBoError(err.message || "We couldn't complete the shortage check right now.");
     } finally {
       setBoLoading(false);
     }
@@ -264,7 +274,7 @@ export default function DashboardPage({ overview, onContextUpdate, latestContext
         const smpRes = await api.getSampleRecords();
         if (mounted) setSamples(smpRes.samples || []);
       } catch {
-        // Handled via overview status dot
+        // Status pill reflects offline state
       }
       await Promise.all([runWarehousePredict(), runDisruptionPredict(), runBackorderPredict()]);
     }
@@ -334,31 +344,36 @@ export default function DashboardPage({ overview, onContextUpdate, latestContext
   const combinedTelemetry = useMemo(() => {
     const lines = [];
     if (whResult) {
+      const stLabel = getStatusMeta(whResult.inventory_status_full?.prediction).label;
       lines.push(
-        `[Tab 1 Warehouse AI+RL] ${whForm.warehouse_id}/${whForm.storage_zone}, Stock=${whForm.current_stock_level}/${whForm.maximum_stock_capacity}, Demand=${whForm.daily_demand} -> Status=${whResult.inventory_status_full.prediction}, Strict=${whResult.inventory_status_strict.prediction}, StockoutProb=${(
+        `Stock Check — ${formatWarehouse(whForm.warehouse_id)} (${formatZone(whForm.storage_zone)}): ${Number(
+          whForm.current_stock_level
+        ).toLocaleString()} of ${Number(whForm.maximum_stock_capacity).toLocaleString()} units on hand, ${
+          whForm.daily_demand
+        } daily demand. Status: ${stLabel}. Shortage risk: ${(
           whResult.stockout_early_warning.stockout_probability * 100
-        ).toFixed(2)}%, PredDemand=${whResult.predicted_daily_demand}, RL=${whResult.rl_recommendation.recommended_action} (${
-          whResult.rl_recommendation.recommended_unit_delta
-        } units)`
+        ).toFixed(1)}%. Expected daily demand: ${whResult.predicted_daily_demand}. Recommended action: ${formatAction(
+          whResult.rl_recommendation.recommended_action
+        )} (${whResult.rl_recommendation.recommended_unit_delta} units).`
       );
     }
     if (simResult) {
       lines.push(
-        `[Tab 2 30-Day RL Sim] DQN=$${simResult.dqn_rl.total_30d_cost} (${simResult.dqn_rl.stockout_days} stockout days) vs WMS=$${simResult.static_wms.total_30d_cost} (${simResult.static_wms.stockout_days} stockout days), Savings=${simResult.cost_savings_pct}%`
+        `30-Day Outlook — Smart Plan cost $${simResult.dqn_rl.total_30d_cost.toLocaleString()} (${simResult.dqn_rl.stockout_days} shortage days) vs Standard Rules $${simResult.static_wms.total_30d_cost.toLocaleString()} (${simResult.static_wms.stockout_days} shortage days). Savings: ${simResult.cost_savings_pct}%.`
       );
     }
     if (disResult) {
       lines.push(
-        `[Tab 3 Disruption RL] RL Best=${disResult.rl_recommended_strategy}, Fastest=${disResult.fastest_predicted_strategy} (${disResult.strategies?.[0]?.predicted_full_recovery_days}d)`
+        `Supply Delays — Recommended plan: ${disResult.rl_recommended_strategy}. Fastest recovery: ${disResult.fastest_predicted_strategy} (${disResult.strategies?.[0]?.predicted_full_recovery_days} days).`
       );
     }
     if (boResult) {
       lines.push(
-        `[Tab 4 Mega Risk] 1.93M Backorder=${(boResult.backorder_1_93m_probability * 100).toFixed(2)}% (${
-          boResult.backorder_1_93m_alert ? "HIGH RISK" : "LOW RISK"
-        }), 2.01M Unified=${(boResult.unified_2_01m_risk_probability * 100).toFixed(2)}% (${
-          boResult.unified_2_01m_risk_alert ? "ALERT" : "SAFE"
-        })`
+        `Shortage Watch — Backorder risk: ${(boResult.backorder_1_93m_probability * 100).toFixed(1)}% (${
+          boResult.backorder_1_93m_alert ? "High risk" : "Low risk"
+        }). Overall supply risk: ${(boResult.unified_2_01m_risk_probability * 100).toFixed(1)}% (${
+          boResult.unified_2_01m_risk_alert ? "Watch closely" : "Healthy"
+        }).`
       );
     }
     return lines.join("\n");
@@ -369,89 +384,110 @@ export default function DashboardPage({ overview, onContextUpdate, latestContext
   }, [combinedTelemetry, onContextUpdate]);
 
   return (
-    <main className="dash-shell">
-      <div className="dash-header">
-        <div>
-          <h1>Inventory Allocation &amp; Disruption Recovery Workbench</h1>
-          <p>
-            React interactive AI workbench connected to our 123-feature ML/DL ensembles, 2.01M-row backorder
-            risk models, PyTorch Dueling Double-DQN RL policy, and Gemini AI Chatbot.
-          </p>
+    <div className="dash-page-bg">
+      <main className="dash-shell">
+        <div className="dash-header">
+          <div className="dash-title-row">
+            <div>
+              <h1>Operations Hub</h1>
+              <p>
+                Check shelf health, review 30-day stock trends, plan around supplier delays, and ask the
+                assistant for practical guidance.
+              </p>
+            </div>
+          </div>
+
+          {!backendOnline && (
+            <div className="notice-banner" role="status">
+              <span>
+                Connecting to the live warehouse service. Once ready, your latest figures will appear
+                automatically.
+              </span>
+            </div>
+          )}
+
+          <div className="dash-tabs-scroll">
+            <div className="dash-tabs" role="tablist" aria-label="Operations tools">
+              {TABS.map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === t.id}
+                    className={`dash-tab ${activeTab === t.id ? "active" : ""}`}
+                    onClick={() => handleTabSelect(t.id)}
+                  >
+                    <Icon size={15} strokeWidth={2.1} />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
-        <div className="dash-tabs" role="tablist">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === t.id}
-              className={`dash-tab ${activeTab === t.id ? "active" : ""}`}
-              onClick={() => handleTabSelect(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div key={activeTab} className="fade-in">
+          {activeTab === "warehouse" && (
+            <WarehousePredictorTab
+              options={overview?.options}
+              samples={samples}
+              selectedSampleIdx={selectedSampleIdx}
+              onSelectSample={handleSelectSample}
+              form={whForm}
+              onFieldChange={(k, v) => setWhForm((prev) => ({ ...prev, [k]: v }))}
+              onToggleChange={(k, v) => setWhForm((prev) => ({ ...prev, [k]: v }))}
+              onSubmit={() => runWarehousePredict(whForm, sampleExtras)}
+              loading={whLoading}
+              error={whError}
+              result={whResult}
+            />
+          )}
+
+          {activeTab === "sim" && (
+            <SimulatorTab
+              onRunSimulation={runSimulation}
+              loading={simLoading}
+              error={simError}
+              simResult={simResult}
+              warehouseId={whForm.warehouse_id}
+              storageZone={whForm.storage_zone}
+            />
+          )}
+
+          {activeTab === "disruption" && (
+            <DisruptionTab
+              options={overview?.options}
+              form={disForm}
+              onFieldChange={(k, v) => setDisForm((prev) => ({ ...prev, [k]: v }))}
+              onToggleBackup={(v) => setDisForm((prev) => ({ ...prev, has_backup_supplier: v }))}
+              onSubmit={runDisruptionPredict}
+              loading={disLoading}
+              error={disError}
+              result={disResult}
+            />
+          )}
+
+          {activeTab === "backorder" && (
+            <BackorderTab
+              form={boForm}
+              onFieldChange={(k, v) => setBoForm((prev) => ({ ...prev, [k]: v }))}
+              onToggleChange={(k, v) => setBoForm((prev) => ({ ...prev, [k]: v }))}
+              onSubmit={runBackorderPredict}
+              loading={boLoading}
+              error={boError}
+              result={boResult}
+            />
+          )}
+
+          {activeTab === "benchmarks" && <BenchmarksTab overview={overview} />}
+
+          {activeTab === "chat" && (
+            <GeminiChatTab chat={chat} latestContext={latestContext ?? combinedTelemetry} />
+          )}
         </div>
-      </div>
-
-      {activeTab === "warehouse" && (
-        <WarehousePredictorTab
-          options={overview?.options}
-          samples={samples}
-          selectedSampleIdx={selectedSampleIdx}
-          onSelectSample={handleSelectSample}
-          form={whForm}
-          onFieldChange={(k, v) => setWhForm((prev) => ({ ...prev, [k]: v }))}
-          onToggleChange={(k, v) => setWhForm((prev) => ({ ...prev, [k]: v }))}
-          onSubmit={() => runWarehousePredict(whForm, sampleExtras)}
-          loading={whLoading}
-          error={whError}
-          result={whResult}
-        />
-      )}
-
-      {activeTab === "sim" && (
-        <SimulatorTab
-          onRunSimulation={runSimulation}
-          loading={simLoading}
-          error={simError}
-          simResult={simResult}
-          warehouseId={whForm.warehouse_id}
-          storageZone={whForm.storage_zone}
-        />
-      )}
-
-      {activeTab === "disruption" && (
-        <DisruptionTab
-          options={overview?.options}
-          form={disForm}
-          onFieldChange={(k, v) => setDisForm((prev) => ({ ...prev, [k]: v }))}
-          onToggleBackup={(v) => setDisForm((prev) => ({ ...prev, has_backup_supplier: v }))}
-          onSubmit={runDisruptionPredict}
-          loading={disLoading}
-          error={disError}
-          result={disResult}
-        />
-      )}
-
-      {activeTab === "backorder" && (
-        <BackorderTab
-          form={boForm}
-          onFieldChange={(k, v) => setBoForm((prev) => ({ ...prev, [k]: v }))}
-          onToggleChange={(k, v) => setBoForm((prev) => ({ ...prev, [k]: v }))}
-          onSubmit={runBackorderPredict}
-          loading={boLoading}
-          error={boError}
-          result={boResult}
-        />
-      )}
-
-      {activeTab === "benchmarks" && <BenchmarksTab overview={overview} />}
-
-      {activeTab === "chat" && (
-        <GeminiChatTab chat={chat} latestContext={latestContext ?? combinedTelemetry} />
-      )}
-    </main>
+      </main>
+    </div>
   );
 }
